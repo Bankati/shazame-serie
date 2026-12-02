@@ -43,6 +43,7 @@ function provider(overrides: Partial<BillingProvider> = {}): BillingProvider {
     parseWebhook: vi.fn(() => ({ id: "evt_1", type: "customer.subscription.updated", subscriptionId: "sub_1" })),
     getSubscription: vi.fn(async () => REMOTE),
     listInvoices: vi.fn(async () => []),
+    cancelSubscription: vi.fn(async () => {}),
     ...overrides,
   };
 }

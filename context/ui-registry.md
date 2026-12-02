@@ -969,3 +969,22 @@ Dernière mise à jour : 26 novembre 2026
 | Accent | droit Premium « Oui » en `Badge` par défaut ; statut suspendu `destructive` |
 
 **Notes de pattern :** fiche en listes de définition (`dl` / `dt` / `dd`, une colonne sur mobile). Sections titrées (`aria-labelledby`). Formulaire de correction : un seul bouton `outline` « Relire chez Stripe », champ `sub_…` facultatif avec aide et erreur liées par `aria-describedby`, `aria-invalid` sur erreur de format. Factures en liste (date, montant `tabular-nums`, statut, lien externe `rel="noreferrer"`).
+
+### DataRightsSection, page « Compte supprimé » (export et suppression, U24)
+
+Fichiers : `src/components/account/data-rights-section.tsx`, `src/app/(vitrine)/compte-supprime/page.tsx`, dans la page `/compte`
+Dernière mise à jour : 2 décembre 2026
+
+| Propriété | Classe |
+| --- | --- |
+| Arrière-plan | section `bg-card` (comme les autres sections du compte) ; confirmation `bg-brand-subtle` ; erreur `bg-destructive/10` |
+| Bordure | section `rounded-lg border border-border p-4 md:p-6` ; chaque action séparée par `border-t border-border pt-4` ; panneau de confirmation `rounded-md border border-border p-4` ; erreur `border border-destructive` |
+| Radius | `rounded-lg` (section), `rounded-md` (panneau, messages) |
+| Texte principal | titre `text-lg font-semibold` ; titre d'action `text-base font-semibold` |
+| Texte secondaire | descriptions et aides `text-sm text-muted-foreground` |
+| Espacement | `gap-4` (section, panneau), `gap-3` (action) |
+| Hover / focus | boutons shadcn `h-11 px-5 text-base` : export `outline` puis `default`, suppression `destructive` ; case `accent-primary` avec anneau `focus-visible:outline-ring` (comme `ReportForm`) |
+| Ombre | none |
+| Accent | icônes `Download` et `Trash2` (`size-5`) |
+
+**Notes de pattern :** pas de fenêtre : chaque action ouvre un panneau en place (`aria-expanded`, `aria-controls`). Compte avec mot de passe : `PasswordField` obligatoire. Compte Google : texte « connexion récente » ou, sinon, `GoogleSubmit` « Confirmer avec Google » qui revient sur `/compte?confirmer=export|suppression` avec le bon panneau ouvert. Suppression : case « Je comprends… » obligatoire avant l'envoi. Messages : `role="alert"` (erreur), `role="status"` (fichier téléchargé). La page « Compte supprimé » reprend la mise en page de `/bienvenue` (colonne `max-w-2xl`, titre `font-display text-display`, bouton `h-11`).

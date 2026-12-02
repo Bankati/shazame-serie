@@ -34,4 +34,55 @@ export const ACCOUNT_TEXT = {
     suspended: "Votre compte est suspendu : le profil ne peut pas être modifié.",
     failed: "Le nom n'a pas pu être enregistré. Réessayez dans un instant.",
   },
+  // Export et suppression (U24, RG15, CDC 13.4).
+  data: {
+    title: "Vos données",
+    description: "Récupérez une copie de vos données ou supprimez votre compte. Ces deux actions vous demandent de confirmer votre identité.",
+    export: {
+      title: "Exporter mes données",
+      description:
+        "Un fichier JSON avec votre profil, vos consentements, votre historique, votre liste de suivi, vos signalements et votre abonnement.",
+      button: "Exporter mes données",
+      confirm: "Télécharger le fichier",
+      pending: "Préparation…",
+      done: "Votre fichier a été téléchargé.",
+    },
+    delete: {
+      title: "Supprimer mon compte",
+      description:
+        "Votre compte et toutes vos données sont effacés immédiatement et définitivement. Un abonnement en cours est résilié tout de suite, sans remboursement de la période entamée.",
+      button: "Supprimer mon compte",
+      confirm: "Supprimer définitivement",
+      pending: "Suppression…",
+      acknowledge: "Je comprends que cette suppression est définitive.",
+      acknowledgeRequired: "Cochez la case pour confirmer la suppression.",
+    },
+    identity: {
+      passwordLabel: "Mot de passe",
+      passwordHint: "Saisissez votre mot de passe pour confirmer qu'il s'agit bien de vous.",
+      googleHint: "Votre compte utilise Google. Reconnectez-vous avec Google pour confirmer qu'il s'agit bien de vous, puis recommencez.",
+      googleButton: "Confirmer avec Google",
+      googlePending: "Redirection…",
+      recentHint: "Vous venez de vous connecter : aucune autre confirmation n'est nécessaire.",
+    },
+    cancel: "Annuler",
+    errors: {
+      wrong_password: "Mot de passe incorrect.",
+      password_required: "Saisissez votre mot de passe.",
+      reauth_google: "Reconnectez-vous avec Google pour confirmer.",
+      rate_limited: "Trop de tentatives. Réessayez dans une heure.",
+      signed_out: "Votre session a expiré. Reconnectez-vous.",
+      export_failed: "L'export n'a pas pu être préparé. Réessayez dans un instant.",
+      delete_billing:
+        "Votre abonnement n'a pas pu être résilié : rien n'a été supprimé. Réessayez dans un instant ou résiliez-le depuis « Mon abonnement ».",
+      delete_failed: "La suppression n'a pas abouti. Réessayez dans un instant ; si le problème persiste, contactez-nous.",
+    },
+  },
+  deleted: {
+    metaTitle: "Compte supprimé",
+    title: "Votre compte est supprimé",
+    body: "Votre profil, votre historique, votre liste de suivi et vos consentements ont été effacés. Un abonnement en cours a été résilié ; vos factures restent disponibles auprès de notre prestataire de paiement, comme la loi l'exige.",
+    reports: "Les signalements d'erreur que vous aviez envoyés sont conservés sans aucun lien avec vous.",
+    home: "Retour à l'accueil",
+  },
 } as const;

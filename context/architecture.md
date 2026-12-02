@@ -133,7 +133,7 @@ Signalement : les images ne sont jamais écrites sur disque ou en stockage penda
   - `consents` (user_id, kind `terms|privacy|b2b`, version, granted bool, created_at) — le consentement aux images est porté par chaque `reports.images_consent`
   - `data_exports` (id, user_id, storage_path, expires_at, created_at)
 - **Redis (Upstash)** : `quota:{user|visitor}:{id}:{YYYY-MM-DD Paris}` (expire après minuit Paris), `ai:spend:{YYYY-MM-DD Paris}`, `rl:*` (limitation de débit), `tmdb:*` (réponses TMDB, durée selon leurs conditions).
-- **Supabase Storage**, buckets privés : `reports` (images consenties, chemins aléatoires, lecture admin par URL signée), `avatars` (photos de profil), `exports` (JSON d'export, URL signée valable 24 h, supprimé par cron).
+- **Supabase Storage**, buckets privés : `reports` (images consenties, chemins aléatoires, lecture admin par URL signée), `avatars` (photos de profil), `exports` (prévu pour un JSON d'export à lien signé de 24 h ; **inutilisé depuis U24** : l'export est téléchargé directement, AD-54 proposé ; bucket et table `data_exports` gardés pour U23 ou à retirer).
 - **Aucune vidéo, nulle part.** Montants en entiers : centimes pour les prix, micro-euros pour les coûts (le fournisseur IA facture en USD : conversion par une constante `USD_TO_EUR` révisée chaque mois). Dates en UTC ; le « jour » de quota et de dépense se calcule en `Europe/Paris`.
 
 ## Auth and Access Model
@@ -149,7 +149,7 @@ Signalement : les images ne sont jamais écrites sur disque ou en stockage penda
 - Schéma : `src/server/db/schema/` ; migrations : `drizzle/` (générées par `drizzle-kit`, plus des migrations SQL personnalisées pour les buckets, les réglages initiaux et les droits). Pile locale : Supabase CLI (`npm run db:start`), configurée dans `supabase/config.toml`.
 - Premium (`server/billing/getEntitlement()`) = `status = 'active'`, ou `status in ('past_due','canceled')` et `current_period_end > now()`. Jamais stocké en double, jamais lu depuis le client.
 - Compte suspendu : ne peut ni identifier ni modifier ses données ; peut exporter et supprimer.
-- Compte supprimé (AD-26, 8 octobre 2026) : abonnement annulé, fichiers de l'utilisateur supprimés des buckets `avatars` et `exports` (la cascade SQL ne touche pas Storage), email de confirmation envoyé à l'adresse lue avant suppression, puis utilisateur Auth supprimé ; la cascade `auth.users` → `profiles` → données efface tout immédiatement, ce qui respecte « effacé sous 30 jours » (CDC 18.1). Les signalements restent, anonymisés (`user_id` à null). Seules les factures restent chez le prestataire de paiement (obligation légale).
+- Compte supprimé (AD-26, 8 octobre 2026) : abonnement résilié immédiatement chez le prestataire (sinon rien n'est supprimé), fichiers de l'utilisateur supprimés des buckets `avatars` et `exports` (la cascade SQL ne touche pas Storage), puis utilisateur Auth supprimé (`src/server/account/account-deletion.ts`, U24) ; email de confirmation avec U23 (la page `/compte-supprime` en tient lieu) ; un webhook reçu ensuite pour ce compte est ignoré ; la cascade `auth.users` → `profiles` → données efface tout immédiatement, ce qui respecte « effacé sous 30 jours » (CDC 18.1). Les signalements restent, anonymisés (`user_id` à null). Seules les factures restent chez le prestataire de paiement (obligation légale).
 
 ## External Services and Abstractions
 
@@ -174,7 +174,7 @@ Chaque appel externe : délai maximal, journalisation sans donnée personnelle, 
 
 ## Tâches planifiées (Vercel Cron → `/api/cron/*`, protégées par `CRON_SECRET`)
 
-- Toutes les heures : suppression des exports expirés (> 24 h).
+- ~~Toutes les heures : suppression des exports expirés (> 24 h).~~ Sans objet depuis U24 (export téléchargé directement, AD-54 proposé).
 - Chaque jour : purge de l'historique > 2 ans (RG11) ; rappel de renouvellement J-3 (RG13) si le prestataire ne l'envoie pas ; suppression des images de signalement selon la durée de conservation retenue (Q16) ; consolidation `ai_spend_daily`.
 
 ## Invariants

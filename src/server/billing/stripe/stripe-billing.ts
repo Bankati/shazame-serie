@@ -26,6 +26,8 @@ const SUBSCRIPTION_EVENTS = new Set([
   "customer.subscription.deleted",
 ]);
 const SHOWN_INVOICE_STATUSES = new Set<string>(["paid", "open", "void", "uncollectible"]);
+// Abonnement déjà terminé chez Stripe : rien à résilier (U24).
+const ENDED_STATUSES = new Set<string>(["canceled", "incomplete_expired"]);
 
 export type StripePrices = { monthly: string; yearly: string };
 
@@ -151,6 +153,18 @@ export function createStripeBilling(config: {
             ]
           : [],
       );
+    },
+
+    async cancelSubscription(subscriptionId) {
+      try {
+        const current = await stripe.subscriptions.retrieve(subscriptionId);
+        if (ENDED_STATUSES.has(current.status)) return;
+        // Pas de facture de fin ni d'avoir automatique : un remboursement éventuel se fait à la main.
+        await stripe.subscriptions.cancel(subscriptionId, { invoice_now: false, prorate: false });
+      } catch (error) {
+        if (error instanceof Stripe.errors.StripeError && error.code === "resource_missing") return;
+        throw error;
+      }
     },
   };
 }

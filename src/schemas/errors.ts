@@ -5,6 +5,8 @@ export const ERROR_CODES = [
   "UNAUTHENTICATED",
   "FORBIDDEN",
   "ACCOUNT_SUSPENDED",
+  // Export et suppression du compte (U24) : mot de passe ou connexion récente exigés.
+  "REAUTH_REQUIRED",
   "NOT_FOUND",
   "QUOTA_EXCEEDED",
   "RATE_LIMITED",
@@ -28,6 +30,7 @@ export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   ACCOUNT_SUSPENDED: 403,
+  REAUTH_REQUIRED: 401,
   NOT_FOUND: 404,
   QUOTA_EXCEEDED: 429,
   RATE_LIMITED: 429,

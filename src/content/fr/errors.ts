@@ -6,6 +6,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   UNAUTHENTICATED: "Accès refusé.",
   FORBIDDEN: "Vous n'avez pas accès à cette ressource.",
   ACCOUNT_SUSPENDED: "Votre compte est suspendu.",
+  REAUTH_REQUIRED: "Confirmez votre identité pour continuer.",
   NOT_FOUND: "Ressource introuvable.",
   QUOTA_EXCEEDED: "Vous avez atteint votre limite d'identifications pour aujourd'hui.",
   RATE_LIMITED: "Trop de requêtes. Réessayez dans quelques instants.",

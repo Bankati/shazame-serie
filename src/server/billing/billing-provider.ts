@@ -56,4 +56,9 @@ export interface BillingProvider {
   /** État à jour d'un abonnement (relu à chaque événement : l'ordre d'arrivée des webhooks n'est pas garanti). */
   getSubscription(subscriptionId: string): Promise<ProviderSubscription>;
   listInvoices(customerId: string): Promise<BillingInvoice[]>;
+  /**
+   * Résiliation immédiate, sans attendre la fin de la période (suppression du compte, U24). Sans effet si
+   * l'abonnement est déjà terminé ou n'existe plus chez le prestataire.
+   */
+  cancelSubscription(subscriptionId: string): Promise<void>;
 }

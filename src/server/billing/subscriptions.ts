@@ -3,7 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import { type Database, type DbTransaction, withQueryTimeout } from "@/server/db/client";
-import { billingEvents, subscriptions } from "@/server/db/schema";
+import { billingEvents, profiles, subscriptions } from "@/server/db/schema";
 
 import type { BillingEvent, BillingPlan, ProviderSubscription, SubscriptionStatus } from "./billing-provider";
 import { isPremium } from "./premium-rule";
@@ -45,6 +45,7 @@ export async function loadSubscription(db: Database, userId: string): Promise<Su
 /**
  * Enregistre l'événement puis l'état de l'abonnement relu chez le prestataire. Abonnement sans compte, sans
  * statut exploitable (premier paiement en cours) ou sans prix connu : l'événement est noté, rien n'est accordé.
+ * Compte supprimé (U24) : l'abonnement a été résilié à la suppression ; l'événement envoyé ensuite est ignoré.
  */
 export async function applyBillingEvent(
   db: Database,
@@ -61,6 +62,9 @@ export async function applyBillingEvent(
     if (inserted.length === 0) return "duplicate";
 
     if (!subscription || !subscription.userId || !subscription.status || !subscription.plan) return "ignored";
+
+    const [owner] = await tx.select({ id: profiles.id }).from(profiles).where(eq(profiles.id, subscription.userId)).limit(1);
+    if (!owner) return "ignored";
 
     // Ligne verrouillée jusqu'à la fin de la transaction : deux webhooks du même compte s'appliquent l'un après
     // l'autre. Un autre abonnement encore en cours n'est jamais remplacé (double paiement : à rembourser).

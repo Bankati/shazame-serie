@@ -34,6 +34,12 @@ export function parisDay(instant: Date = new Date()): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+/** Jour civil précédent à Paris (AAAA-MM-JJ) : dernière journée close. */
+export function previousParisDay(instant: Date = new Date()): string {
+  const { year, month, day } = parisParts(instant);
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
+}
+
 /** Décalage de Paris par rapport à UTC à cet instant, en millisecondes (+1 h en hiver, +2 h en été). */
 function parisOffsetMs(instant: Date): number {
   const { year, month, day, hour, minute, second } = parisParts(instant);

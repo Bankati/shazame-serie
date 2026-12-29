@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatParisDateTime, nextParisMidnight, parisDay } from "./paris-time";
+import { formatParisDateTime, nextParisMidnight, parisDay, previousParisDay } from "./paris-time";
 
 describe("parisDay", () => {
   it.each([
@@ -16,6 +16,19 @@ describe("parisDay", () => {
     ["2026-10-25T23:00:00Z", "2026-10-26"],
   ])("%s → %s", (instant, day) => {
     expect(parisDay(new Date(instant))).toBe(day);
+  });
+});
+
+describe("previousParisDay", () => {
+  it.each([
+    ["2027-01-01T04:00:00Z", "2026-12-31"],
+    // 23 h UTC la veille : déjà le 1er mars à Paris.
+    ["2027-02-28T23:00:00Z", "2027-02-28"],
+    // Lendemain des changements d'heure (journées de 25 h et de 23 h).
+    ["2026-10-26T04:00:00Z", "2026-10-25"],
+    ["2027-03-29T04:00:00Z", "2027-03-28"],
+  ])("%s → %s", (instant, day) => {
+    expect(previousParisDay(new Date(instant))).toBe(day);
   });
 });
 

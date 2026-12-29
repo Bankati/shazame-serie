@@ -175,7 +175,9 @@ Chaque appel externe : délai maximal, journalisation sans donnée personnelle, 
 ## Tâches planifiées (Vercel Cron → `/api/cron/*`, protégées par `CRON_SECRET`)
 
 - ~~Toutes les heures : suppression des exports expirés (> 24 h).~~ Sans objet depuis U24 (export téléchargé directement, AD-54 proposé).
-- Chaque jour : purge de l'historique > 2 ans (RG11) ; rappel de renouvellement J-3 (RG13) si le prestataire ne l'envoie pas ; suppression des images de signalement selon la durée de conservation retenue (Q16) ; consolidation `ai_spend_daily`.
+- Chaque jour : purge de l'historique > 2 ans (RG11, `purge-identifications`) ; suppression des images de signalement (`purge-report-images`, AD-55 proposé) ; consolidation `ai_spend_daily` de la veille (`consolidate-ai-spend`).
+- À faire avec U23 : rappel de renouvellement J-3 (RG13) si le prestataire ne l'envoie pas.
+- Toute nouvelle tâche passe par `runCron` (`src/server/http/cron-handler.ts`) et peut être rejouée sans dommage.
 
 ## Invariants
 

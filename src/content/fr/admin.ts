@@ -164,7 +164,7 @@ export const ADMIN_TEXT = {
       noSuggestion: "L'utilisateur n'a pas indiqué de titre.",
       images: "Images envoyées avec consentement",
       imagesExpire: "Liens valables 15 minutes : rechargez la page s'ils ne s'affichent plus.",
-      noImages: "Aucune image : l'utilisateur n'a pas consenti à leur envoi ou a signalé après avoir rechargé la page.",
+      noImages: "Aucune image : l'utilisateur n'a pas consenti à leur envoi ou a signalé après avoir rechargé la page, ou les images ont été supprimées à la fin de leur durée de conservation.",
       imagesUnavailable: "Images indisponibles pour le moment (stockage non configuré ou en panne).",
       imageAlt: (index: number) => `Image ${index} de l'extrait signalé`,
       cache: "Cache de l'extrait",

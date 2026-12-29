@@ -23,8 +23,8 @@ export const MAX_INPUT_TOKENS_PER_IMAGE = 1_600;
 /** Consigne et message d'accompagnement (≈ 600 jetons mesurés, avec marge). */
 export const PROMPT_TOKENS_ESTIMATE = 1_500;
 export const MAX_IMAGES = 5;
-/** Marge après minuit avant l'expiration du compteur : un ajustement tardif retrouve encore sa clé. */
-const KEY_EXPIRY_MARGIN_MS = 60 * 60 * 1000;
+/** Marge après minuit : un ajustement tardif et la consolidation de la nuit (U30) retrouvent encore la clé du jour. */
+const KEY_EXPIRY_MARGIN_MS = 36 * 60 * 60 * 1000;
 
 /** Pire cas d'une identification en micro-euros : 5 images, sortie maximale, 3 tentatives (RG16). */
 export function estimateMaxCostMicroEur(model: string, imageCount: number = MAX_IMAGES): number {

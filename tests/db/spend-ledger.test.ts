@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { recordAiSpend } from "@/server/ai/spend-ledger";
+import { consolidateAiSpend, recordAiSpend } from "@/server/ai/spend-ledger";
 import { getDb } from "@/server/db/client";
 
 import { adminSql } from "./helpers";
@@ -27,5 +27,23 @@ describe("recordAiSpend", () => {
     const [row] = await sql<{ total: number; calls: number }[]>`
       select total_micro_eur::int as total, calls from public.ai_spend_daily where day = ${DAY}`;
     expect(row).toEqual({ total: 3_000, calls: 3 });
+  });
+});
+
+describe("consolidateAiSpend (U30)", () => {
+  const read = async () => (await sql<{ total: number; calls: number }[]>`
+    select total_micro_eur::int as total, calls from public.ai_spend_daily where day = ${DAY}`)[0];
+
+  it("relève un total trop bas sans toucher aux appels ; rejouée, elle ne change rien", async () => {
+    await recordAiSpend(db, DAY, 1_000);
+    expect(await consolidateAiSpend(db, DAY, 2_500)).toBe(true);
+    expect(await read()).toEqual({ total: 2_500, calls: 1 });
+    expect(await consolidateAiSpend(db, DAY, 2_500)).toBe(false);
+  });
+
+  it("ne baisse jamais un total ; crée le jour manquant", async () => {
+    expect(await consolidateAiSpend(db, DAY, 900)).toBe(true);
+    expect(await consolidateAiSpend(db, DAY, 100)).toBe(false);
+    expect(await read()).toEqual({ total: 900, calls: 0 });
   });
 });

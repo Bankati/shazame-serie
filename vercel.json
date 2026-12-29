@@ -7,6 +7,14 @@
     {
       "path": "/api/cron/purge-identifications",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/purge-report-images",
+      "schedule": "45 3 * * *"
+    },
+    {
+      "path": "/api/cron/consolidate-ai-spend",
+      "schedule": "0 4 * * *"
     }
   ]
 }

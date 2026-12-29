@@ -313,3 +313,6 @@ Plans d'hébergement : **Vercel Pro** obligatoire (le plan Hobby est réservé �
 - `server-only` lève une erreur hors de la condition `react-server` : Vitest l'aliase vers `server-only/empty.js` pour pouvoir tester `src/server/**`.
 - Audit en CI limité aux dépendances de production (`npm audit --omit=dev --audit-level=high`) : au 4 octobre 2026, `braces` (dépendance de développement) remonte 5 alertes « high » sans correctif non cassant.
 - Playwright : profils mobile (Pixel, iPhone) en plus du desktop.
+
+- Piège vérifié le 29 décembre 2026 : sous Windows, un terminal ouvert sur `c:\` (minuscule, cas de VS Code) charge Vitest en double ; tous les fichiers échouent avec « Cannot read properties of undefined (reading 'config') ». Se replacer dans le dossier avec `C:\` en majuscule.
+- `npm audit fix --omit=dev` retire aussi les dépendances de développement de `node_modules` : ne pas l'utiliser en local.

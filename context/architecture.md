@@ -133,7 +133,7 @@ Signalement : les images ne sont jamais écrites sur disque ou en stockage penda
   - `consents` (user_id, kind `terms|privacy|b2b`, version, granted bool, created_at) — le consentement aux images est porté par chaque `reports.images_consent`
   - `data_exports` (id, user_id, storage_path, expires_at, created_at)
 - **Redis (Upstash)** : `quota:{user|visitor}:{id}:{YYYY-MM-DD Paris}` (expire après minuit Paris), `ai:spend:{YYYY-MM-DD Paris}`, `rl:*` (limitation de débit), `tmdb:*` (réponses TMDB, durée selon leurs conditions).
-- **Supabase Storage**, buckets privés : `reports` (images consenties, chemins aléatoires, lecture admin par URL signée), `avatars` (photos de profil), `exports` (prévu pour un JSON d'export à lien signé de 24 h ; **inutilisé depuis U24** : l'export est téléchargé directement, AD-54 proposé ; bucket et table `data_exports` gardés pour U23 ou à retirer).
+- **Supabase Storage**, buckets privés : `reports` (images consenties, chemins aléatoires, lecture admin par URL signée), `avatars` (photos de profil), `exports` (prévu pour un JSON d'export à lien signé de 24 h ; **inutilisé depuis U24** : l'export est téléchargé directement, AD-54 ; bucket et table `data_exports` gardés pour U23 ou à retirer).
 - **Aucune vidéo, nulle part.** Montants en entiers : centimes pour les prix, micro-euros pour les coûts (le fournisseur IA facture en USD : conversion par une constante `USD_TO_EUR` révisée chaque mois). Dates en UTC ; le « jour » de quota et de dépense se calcule en `Europe/Paris`.
 
 ## Auth and Access Model
@@ -170,13 +170,13 @@ Chaque appel externe : délai maximal, journalisation sans donnée personnelle, 
 - Variables publiques (`NEXT_PUBLIC_*`) : URL du site, `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (clé « publishable », ex-« anon »), `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (clé de projet PostHog, publique par nature) et `NEXT_PUBLIC_POSTHOG_HOST`. Rien d'autre.
 - Fiches titre : pages ISR (générées à la première visite, revalidées chaque jour), sans Redis (`getStaticPageCatalog`, voir `library-docs.md`). Adresse publique : `NEXT_PUBLIC_SITE_URL` (domaine définitif, D8), sinon l'adresse de production Vercel.
 - `src/server/env.ts` valide les variables au démarrage : l'application refuse de démarrer si l'une manque. Les variables sont ajoutées au fil des unités ; celles des services externes sont obligatoires quand `VERCEL_ENV` vaut `production`, facultatives en preview, en local et en CI (AD-28 ; chaque unité qui ajoute une variable précise si la preview l'exige). Liste à jour : `.env.example`.
-- Événements métier (U29, AD-56 proposé) : `trackEvent` (`src/server/observability/product-events.ts`), envoyés après la réponse, sans compte ni titre. Tout nouvel événement s'ajoute au type `ProductEvents`.
+- Événements métier (U29, AD-56) : `trackEvent` (`src/server/observability/product-events.ts`), envoyés après la réponse, sans compte ni titre. Tout nouvel événement s'ajoute au type `ProductEvents`.
 - Santé : `GET /api/health` (sonde et test de fumée), `GET /api/health/error-check` (erreur volontaire, `Authorization: Bearer <CRON_SECRET>`). Réglages Vercel/PostHog/GitHub : `docs/setup-deploiement.md`.
 
 ## Tâches planifiées (Vercel Cron → `/api/cron/*`, protégées par `CRON_SECRET`)
 
-- ~~Toutes les heures : suppression des exports expirés (> 24 h).~~ Sans objet depuis U24 (export téléchargé directement, AD-54 proposé).
-- Chaque jour : purge de l'historique > 2 ans (RG11, `purge-identifications`) ; suppression des images de signalement (`purge-report-images`, AD-55 proposé) ; consolidation `ai_spend_daily` de la veille (`consolidate-ai-spend`).
+- ~~Toutes les heures : suppression des exports expirés (> 24 h).~~ Sans objet depuis U24 (export téléchargé directement, AD-54).
+- Chaque jour : purge de l'historique > 2 ans (RG11, `purge-identifications`) ; suppression des images de signalement (`purge-report-images`, AD-55) ; consolidation `ai_spend_daily` de la veille (`consolidate-ai-spend`).
 - À faire avec U23 : rappel de renouvellement J-3 (RG13) si le prestataire ne l'envoie pas.
 - Toute nouvelle tâche passe par `runCron` (`src/server/http/cron-handler.ts`) et peut être rejouée sans dommage.
 

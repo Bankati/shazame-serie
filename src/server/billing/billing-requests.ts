@@ -9,6 +9,7 @@ import { buildLimiter } from "@/server/http/attempt-limiter";
 import { jsonError, jsonOk } from "@/server/http/respond";
 import { log } from "@/server/log";
 import { errorCode } from "@/server/log-error";
+import { trackEvent, type TrackEvent } from "@/server/observability/product-events";
 import { SUBSCRIPTION_PATH } from "@/shared/billing";
 
 import {
@@ -39,6 +40,7 @@ export type BillingDeps = {
   subscription: (userId: string) => Promise<SubscriptionRow | null>;
   apply: (event: BillingEvent, subscription: ProviderSubscription | null) => Promise<ApplyOutcome>;
   allowCheckout: (userId: string) => Promise<boolean>;
+  track: TrackEvent;
   now: () => Date;
 };
 
@@ -55,6 +57,7 @@ export function billingDeps(): BillingDeps {
       checkoutLimiter ??= buildLimiter("billing:checkout", CHECKOUTS_PER_HOUR);
       return (await checkoutLimiter.consume(userId)).ok;
     },
+    track: trackEvent,
     now: () => new Date(),
   };
 }
@@ -145,6 +148,7 @@ export async function handleBillingWebhook(request: Request, deps: BillingDeps =
     const outcome = await deps.apply(event, subscription);
     if (outcome === "ignored")
       log.warn("billing.webhook_ignored", { type: event.type, status: subscription.status ?? "none" });
+    if (outcome === "activated" && subscription.plan) deps.track("premium_started", { billing_plan: subscription.plan });
     return jsonOk({ received: true, outcome });
   } catch (error) {
     log.error("billing.webhook_apply_failed", { type: event.type, code: errorCode(error) });

@@ -274,7 +274,7 @@ describe("identifyClip", () => {
 
     expect(await identifyClip(deps, { identity: VISITOR, images: IMAGES })).toEqual({ ok: false, code: "UPSTREAM_ERROR" });
     expect((await quota.status(VISITOR)).used).toBe(0);
-    expect(records[0]).toMatchObject({ outcome: "failed", counted: false });
+    expect(records[0]).toMatchObject({ outcome: "failed", counted: false, costMicroEur: 900 });
   });
 
   it("ne décompte pas un succès du cache et n'appelle pas l'IA (RG6)", async () => {

@@ -7,6 +7,7 @@ import { getDb } from "@/server/db/client";
 import { jsonError, jsonOk } from "@/server/http/respond";
 import { isSameOrigin } from "@/server/http/same-origin";
 import { log } from "@/server/log";
+import { trackEvent, type TrackEvent } from "@/server/observability/product-events";
 
 import { type AddResult, addToWatchlist, listWatchlist, removeFromWatchlist } from "./watchlist";
 
@@ -20,6 +21,7 @@ export type WatchlistDeps = {
   list: (userId: string) => Promise<WatchlistItem[]>;
   add: (userId: string, item: WatchlistItem, limit: number | null) => Promise<AddResult>;
   remove: (userId: string, item: WatchlistItem) => Promise<number>;
+  track: TrackEvent;
 };
 
 export function watchlistDeps(): WatchlistDeps {
@@ -29,6 +31,7 @@ export function watchlistDeps(): WatchlistDeps {
     list: async (userId) => (await listWatchlist(getDb(), userId)).map(({ tmdbId, mediaType }) => ({ tmdbId, mediaType })),
     add: (userId, item, limit) => addToWatchlist(getDb(), userId, item, limit),
     remove: (userId, item) => removeFromWatchlist(getDb(), userId, item),
+    track: trackEvent,
   };
 }
 
@@ -76,6 +79,10 @@ export async function handleWatchlistChange(
     const result = await deps.add(account.id, body.data, limit);
     if (result.status === "full") {
       return jsonError("WATCHLIST_FULL", undefined, { headers: NO_STORE }, { limit });
+    }
+    if (result.status === "added") {
+      // Sans limite : Premium (`watchlistLimit`).
+      deps.track("watchlist_added", { media_type: body.data.mediaType, profile: limit === null ? "premium" : "free" });
     }
     return jsonOk({ count: result.count, limit }, { status: result.status === "added" ? 201 : 200, headers: NO_STORE });
   } catch {

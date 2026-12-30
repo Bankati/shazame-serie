@@ -246,7 +246,8 @@ async function analyzeWithAi(
       promptVersion: vision?.promptVersion ?? null,
       provider: vision?.provider ?? null,
       model: vision?.model ?? null,
-      costMicroEur: vision?.costMicroEur ?? 0,
+      // Un échec de l'IA peut avoir été facturé (tentatives) : son coût est porté par l'erreur (U07).
+      costMicroEur: vision?.costMicroEur ?? (error instanceof VisionError ? error.costMicroEur : 0),
       latencyMs: vision?.latencyMs ?? null,
     }).catch(() => undefined);
     return { ok: false, code: "UPSTREAM_ERROR" };

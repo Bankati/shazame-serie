@@ -56,6 +56,7 @@ function deps(overrides: Partial<BillingDeps> = {}, billing: BillingProvider = p
     subscription: async () => null,
     apply: vi.fn(async () => "applied" as const),
     allowCheckout: async () => true,
+    track: vi.fn(),
     now: () => NOW,
     ...overrides,
   };
@@ -176,6 +177,16 @@ describe("handleBillingWebhook", () => {
       { id: "evt_1", type: "customer.subscription.updated", subscriptionId: "sub_1" },
       REMOTE,
     );
+  });
+
+  it("passage Premium : un événement, sans compte ni identifiant Stripe ; un renouvellement n'en envoie pas (U29)", async () => {
+    const activated = deps({ apply: vi.fn(async () => "activated" as const) });
+    expect((await handleBillingWebhook(webhook(), activated)).status).toBe(200);
+    expect(activated.track).toHaveBeenCalledExactlyOnceWith("premium_started", { billing_plan: REMOTE.plan });
+
+    const renewed = deps();
+    await handleBillingWebhook(webhook(), renewed);
+    expect(renewed.track).not.toHaveBeenCalled();
   });
 
   it("signature invalide → 400, rien n'est enregistré", async () => {

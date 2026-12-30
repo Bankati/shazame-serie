@@ -236,7 +236,9 @@ Plans d'hébergement : **Vercel Pro** obligatoire (le plan Hobby est réservé �
 - Serveur (Vercel) : `new PostHog(token, { host, flushAt: 1, flushInterval: 0 })` et `await captureExceptionImmediate(error, distinctId?, properties?)` avant la fin de la requête. Sans `distinctId`, l'événement est anonyme. `disableGeoip` vaut `true` par défaut côté Node.
 - Chargement : `instrumentation-client.ts` attend l'événement `load` puis `requestIdleCallback` (délai max 5 s) avant `loadPostHog()`. Chargé dès l'hydratation, posthog-js (≈ 300 Ko non compressés) faisait perdre ≈ 12 points de performance mobile. Le bundle `posthog-js/dist/module.slim` (≈ 150 Ko) existe, mais son option `__extensionClasses` est marquée `@internal` : non utilisée.
 - Pas de proxy inverse : le mode sans cookie calcule son identifiant anonyme à partir de l'IP réelle du visiteur. Le navigateur appelle `eu.i.posthog.com` directement (à autoriser dans la CSP en U28).
-- Source maps non envoyées (clé personnelle PostHog requise, `@posthog/nextjs-config`) : prévu en U29. Les piles d'erreurs navigateur restent minifiées d'ici là.
+- Événements métier (U29) : `captureImmediate({ distinctId, event, properties, timestamp })` dans `after()` de `next/server`. `after` lève hors d'une requête : passer par `trackEvent`, qui l'absorbe.
+- Alertes (doc vérifiée le 30 décembre 2026) : une alerte sur une tendance envoie un email ; une alerte du suivi des erreurs ne va que vers Slack, Discord, Teams ou un webhook. Plan gratuit : 5 alertes.
+- Source maps non envoyées : prévu en U29b. `@posthog/nextjs-config` 2.0.1 exige `posthog-js` ≥ 1.438.5, Node ≥ 22.22 et une clé personnelle PostHog. Les piles d'erreurs navigateur restent minifiées d'ici là.
 - Clé de projet `phc_…` (publique, envoi d'événements seulement) ≠ clé personnelle `phx_…` (accès au compte : jamais dans l'application). `env.ts` refuse une clé qui ne commence pas par `phc_`.
 
 ## Vercel

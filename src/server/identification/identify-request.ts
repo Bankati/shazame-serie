@@ -29,6 +29,7 @@ import {
 } from "@/server/links/link-metadata";
 import { parseVideoLink } from "@/shared/links/parse-link";
 
+import { withIdentificationEvents } from "./identification-events";
 import {
   type IdentifyDeps,
   identifyClip,
@@ -127,19 +128,25 @@ export async function handleIdentifyRequest(request: Request): Promise<Response>
   }
 
   const db = getDb();
-  const outcome = await identifyClip(
-    {
-      quota: getQuotaService(),
-      vision,
-      catalog: getCatalog(),
-      prepareLookup: prepareCacheLookup,
-      cache: cacheDeps(db),
-      persist: (record) => persistIdentification(db, record),
-    },
-    { identity, images: frames.images, mode: mode.data },
+  const outcome = await withIdentificationEvents({ identity, mode: mode.data, persist: persistIn(db) }, (persist) =>
+    identifyClip(
+      {
+        quota: getQuotaService(),
+        vision,
+        catalog: getCatalog(),
+        prepareLookup: prepareCacheLookup,
+        cache: cacheDeps(db),
+        persist,
+      },
+      { identity, images: frames.images, mode: mode.data },
+    ),
   );
 
   return outcomeResponse(outcome);
+}
+
+function persistIn(db: ReturnType<typeof getDb>): IdentifyDeps["persist"] {
+  return (record) => persistIdentification(db, record);
 }
 
 /** Cache de résultats (images et liens) : une écriture ratée ne prive jamais l'utilisateur de son résultat. */
@@ -190,9 +197,8 @@ export async function handleDescribeRequest(request: Request): Promise<Response>
   }
 
   const db = getDb();
-  const outcome = await identifyDescription(
-    { quota: getQuotaService(), vision, catalog: getCatalog(), persist: (record) => persistIdentification(db, record) },
-    { identity, text: parsed.data.text },
+  const outcome = await withIdentificationEvents({ identity, mode: "description", persist: persistIn(db) }, (persist) =>
+    identifyDescription({ quota: getQuotaService(), vision, catalog: getCatalog(), persist }, { identity, text: parsed.data.text }),
   );
   return outcomeResponse(outcome);
 }
@@ -237,16 +243,12 @@ export async function handleLinkRequest(request: Request, sources: LinkSources =
   }
 
   const db = getDb();
-  const outcome = await identifyLink(
-    {
-      quota: getQuotaService(),
-      vision,
-      catalog: getCatalog(),
-      persist: (record) => persistIdentification(db, record),
-      cache: cacheDeps(db),
-    },
-    sources,
-    { identity, link },
+  const outcome = await withIdentificationEvents({ identity, mode: "link", persist: persistIn(db) }, (persist) =>
+    identifyLink(
+      { quota: getQuotaService(), vision, catalog: getCatalog(), persist, cache: cacheDeps(db) },
+      sources,
+      { identity, link },
+    ),
   );
   return outcomeResponse(outcome);
 }

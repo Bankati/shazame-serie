@@ -45,7 +45,7 @@ src/
 │   ├── log.ts                # logger structuré (sans données sensibles)
 │   ├── http/                 # réponses JSON { ok, data | error }
 │   ├── health/               # route de santé, erreur volontaire de vérification
-│   ├── observability/        # client PostHog serveur (erreurs serveur)
+│   ├── observability/        # client PostHog serveur (erreurs serveur), événements métier (product-events.ts, U29)
 │   ├── db/                   # schéma Drizzle, client, requêtes
 │   ├── auth/                 # session, rôles, garde-fous (requireUser, requireAdmin), visiteur
 │   ├── identification/       # pipeline, score, empreintes, cache de résultats
@@ -170,6 +170,7 @@ Chaque appel externe : délai maximal, journalisation sans donnée personnelle, 
 - Variables publiques (`NEXT_PUBLIC_*`) : URL du site, `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (clé « publishable », ex-« anon »), `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (clé de projet PostHog, publique par nature) et `NEXT_PUBLIC_POSTHOG_HOST`. Rien d'autre.
 - Fiches titre : pages ISR (générées à la première visite, revalidées chaque jour), sans Redis (`getStaticPageCatalog`, voir `library-docs.md`). Adresse publique : `NEXT_PUBLIC_SITE_URL` (domaine définitif, D8), sinon l'adresse de production Vercel.
 - `src/server/env.ts` valide les variables au démarrage : l'application refuse de démarrer si l'une manque. Les variables sont ajoutées au fil des unités ; celles des services externes sont obligatoires quand `VERCEL_ENV` vaut `production`, facultatives en preview, en local et en CI (AD-28 ; chaque unité qui ajoute une variable précise si la preview l'exige). Liste à jour : `.env.example`.
+- Événements métier (U29, AD-56 proposé) : `trackEvent` (`src/server/observability/product-events.ts`), envoyés après la réponse, sans compte ni titre. Tout nouvel événement s'ajoute au type `ProductEvents`.
 - Santé : `GET /api/health` (sonde et test de fumée), `GET /api/health/error-check` (erreur volontaire, `Authorization: Bearer <CRON_SECRET>`). Réglages Vercel/PostHog/GitHub : `docs/setup-deploiement.md`.
 
 ## Tâches planifiées (Vercel Cron → `/api/cron/*`, protégées par `CRON_SECRET`)

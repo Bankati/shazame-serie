@@ -100,3 +100,43 @@ Un seul projet Supabase en ligne (`shazam_serie`) sert à la préproduction et �
    Ouvrir aussi la préproduction dans un navigateur : une page vue apparaît dans **Web analytics**, et aucun cookie `ph_*` n'est déposé (outils de développement → Application → Cookies).
 4. Sans secret, la même URL renvoie `401` : c'est normal.
 5. Refaire les étapes 2 et 3 sur la production après la PR `staging` → `main` (propriété `environment` = `production` dans PostHog).
+
+## 6. Alertes et sonde de disponibilité (U29)
+
+À faire une fois U29 déployée. Compter une demi-heure.
+
+### 6.1 Voir les événements
+
+1. Sur la préproduction : identifier un extrait, ajouter un titre à la liste, puis s'abonner avec une carte de test Stripe.
+2. Dans PostHog → **Activity**, vérifier `identification_started`, `identification_result`, `watchlist_added` et `premium_started`. Ils n'affichent aucune personne : c'est voulu.
+
+### 6.2 Alertes par email
+
+Pour chaque ligne : créer une tendance (**Product analytics → New insight → Trends**), l'enregistrer, puis **Monitor → Alerts → New alert**, condition **has value**. Garder le filtre `environment` = `production`. Le plan gratuit permet 5 alertes.
+
+| Alerte | Événement de la tendance | Seuil de départ |
+| --- | --- | --- |
+| Erreurs du site | `$exception` | plus de 5 par heure |
+| Identifications en panne | `identification_result`, filtre `outcome` = `failed` | plus de 5 par heure |
+| Plafond IA atteint | `ai_spend_cap_reached` | plus de 0 par jour |
+
+Ces seuils sont une proposition, à ajuster après la première semaine. Les alertes du menu **Error tracking** ne partent pas par email (Slack, Discord, Teams ou webhook seulement).
+
+Suivi du coût IA : une tendance sur `identification_result`, somme de `cost_micro_eur` (diviser par 1 000 000 pour des euros), par jour et par `mode`.
+
+### 6.3 Vérifier qu'une panne déclenche l'alerte
+
+1. Dupliquer l'alerte « Erreurs du site » avec `environment` = `preview` et un seuil de plus de 0.
+2. Appeler `/api/health/error-check` sur la préproduction avec `CRON_SECRET` (section 5).
+3. L'email doit arriver au prochain contrôle de l'alerte. Supprimer ensuite l'alerte de test.
+
+### 6.4 Sonde externe
+
+Si le site entier tombe, PostHog ne reçoit plus rien : il faut un service extérieur (UptimeRobot, Better Stack ou équivalent), avec alerte par email. Créer deux sondes HTTP sur la **production**, toutes les 5 minutes :
+
+| Adresse | Attendu | Ce qu'elle surveille |
+| --- | --- | --- |
+| `/api/health` | code 200, texte `"status":"ok"` | le site répond |
+| `/api/quota` | code 200 | la base et Redis répondent |
+
+Objectif du cahier des charges : 99,5 % par mois.

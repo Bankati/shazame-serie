@@ -61,7 +61,7 @@ afterAll(async () => {
 describe("applyBillingEvent", () => {
   it("paiement → Premium ; le même événement rejoué ne change rien", async () => {
     expect(await getEntitlement(alice)).toBe("free");
-    expect(await applyBillingEvent(db, event("1"), remote(alice), "stripe")).toBe("applied");
+    expect(await applyBillingEvent(db, event("1"), remote(alice), "stripe")).toBe("activated");
     expect(await getEntitlement(alice)).toBe("premium");
 
     // Rejeu avec un état différent (ce qui ne doit jamais arriver) : ignoré, rien n'est écrit.
@@ -85,6 +85,19 @@ describe("applyBillingEvent", () => {
     const other = remote(alice, { providerSubscriptionId: `${PREFIX}-sub-double`, plan: "yearly" });
     expect(await applyBillingEvent(db, event("5"), other, "stripe")).toBe("conflict");
     expect(await loadSubscription(db, alice)).toEqual(before);
+  });
+
+  it("passage Premium compté une seule fois, même quand Stripe envoie deux événements à la fois (U29)", async () => {
+    const chloe = await createAccount("chloe");
+    const outcomes = await Promise.all(
+      ["6", "7"].map((suffix) => applyBillingEvent(db, event(suffix), remote(chloe), "stripe")),
+    );
+    expect(outcomes.sort()).toEqual(["activated", "applied"]);
+
+    // Renouvellement : rien de nouveau. Retour après la fin de l'abonnement : nouveau passage Premium.
+    expect(await applyBillingEvent(db, event("8"), remote(chloe), "stripe")).toBe("applied");
+    expect(await applyBillingEvent(db, event("9"), remote(chloe, { status: "expired" }), "stripe")).toBe("applied");
+    expect(await applyBillingEvent(db, event("10"), remote(chloe), "stripe")).toBe("activated");
   });
 
   it("premier paiement en cours (statut inconnu) ou abonnement sans compte : noté, rien n'est accordé", async () => {

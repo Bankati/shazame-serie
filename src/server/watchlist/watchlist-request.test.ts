@@ -16,6 +16,7 @@ function deps(overrides: Partial<WatchlistDeps> = {}): WatchlistDeps & { add: Re
     list: async () => [{ tmdbId: 603, mediaType: "movie" }],
     add: vi.fn(async () => ({ status: "added" as const, count: 1 })),
     remove: vi.fn(async () => 0),
+    track: vi.fn(),
     ...overrides,
   } as WatchlistDeps & { add: ReturnType<typeof vi.fn> };
 }
@@ -51,7 +52,10 @@ describe("POST / DELETE /api/watchlist", () => {
     expect((await handleWatchlistChange(change(MATRIX), "add", d)).status).toBe(201);
     expect(d.add).toHaveBeenCalledWith(ACCOUNT.id, MATRIX, 100);
     d.add.mockResolvedValueOnce({ status: "exists", count: 1 });
+    expect(d.track).toHaveBeenCalledExactlyOnceWith("watchlist_added", { media_type: "movie", profile: "free" });
     expect((await handleWatchlistChange(change(MATRIX), "add", d)).status).toBe(200);
+    // Un doublon n'est pas un ajout (U29).
+    expect(d.track).toHaveBeenCalledTimes(1);
   });
 
   it("liste pleine : 409 WATCHLIST_FULL avec la limite", async () => {
@@ -64,6 +68,7 @@ describe("POST / DELETE /api/watchlist", () => {
     const d = deps({ limitFor: async () => watchlistLimit("premium") });
     await handleWatchlistChange(change(MATRIX), "add", d);
     expect(d.add).toHaveBeenCalledWith(ACCOUNT.id, MATRIX, null);
+    expect(d.track).toHaveBeenCalledWith("watchlist_added", { media_type: "movie", profile: "premium" });
   });
 
   it.each([

@@ -21,8 +21,12 @@ export type SubscriptionRow = {
   cancelAtPeriodEnd: boolean;
 };
 
-/** `conflict` : second abonnement payé alors qu'un autre est en cours (double clic) ; à rembourser à la main. */
-export type ApplyOutcome = "applied" | "duplicate" | "ignored" | "conflict";
+/**
+ * `activated` : le compte vient de passer Premium (il ne l'était pas avant cet événement) ; `applied` : tout autre
+ * changement enregistré (renouvellement, résiliation…).
+ * `conflict` : second abonnement payé alors qu'un autre est en cours (double clic) ; à rembourser à la main.
+ */
+export type ApplyOutcome = "activated" | "applied" | "duplicate" | "ignored" | "conflict";
 
 export async function loadSubscription(db: Database, userId: string): Promise<SubscriptionRow | null> {
   const rows = await withQueryTimeout(db, (tx) =>
@@ -63,7 +67,14 @@ export async function applyBillingEvent(
 
     if (!subscription || !subscription.userId || !subscription.status || !subscription.plan) return "ignored";
 
-    const [owner] = await tx.select({ id: profiles.id }).from(profiles).where(eq(profiles.id, subscription.userId)).limit(1);
+    // Compte verrouillé (comme la correction admin) : au premier abonnement, aucune ligne d'abonnement n'existe
+    // encore à verrouiller, et Stripe envoie plusieurs événements en même temps.
+    const [owner] = await tx
+      .select({ id: profiles.id })
+      .from(profiles)
+      .where(eq(profiles.id, subscription.userId))
+      .limit(1)
+      .for("no key update");
     if (!owner) return "ignored";
 
     // Ligne verrouillée jusqu'à la fin de la transaction : deux webhooks du même compte s'appliquent l'un après
@@ -77,11 +88,14 @@ export async function applyBillingEvent(
       .from(subscriptions)
       .where(eq(subscriptions.userId, subscription.userId))
       .for("update");
-    if (existing && existing.id !== subscription.providerSubscriptionId && isPremium(existing, new Date()))
+    const now = new Date();
+    const wasPremium = isPremium(existing ?? null, now);
+    if (existing && existing.id !== subscription.providerSubscriptionId && wasPremium)
       return "conflict";
 
-    await writeSubscription(tx, subscription.userId, { ...subscription, plan: subscription.plan, status: subscription.status }, provider);
-    return "applied";
+    const usable = { ...subscription, plan: subscription.plan, status: subscription.status };
+    await writeSubscription(tx, subscription.userId, usable, provider);
+    return !wasPremium && isPremium(usable, now) ? "activated" : "applied";
   });
 }
 

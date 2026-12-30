@@ -1,14 +1,4 @@
-import { z } from "zod";
-
-import { errorCodeSchema } from "@/schemas/errors";
-import {
-  type FrameMode,
-  type IdentifyResponse,
-  identifyResponseSchema,
-  quotaInfoSchema,
-  type QuotaInfo,
-} from "@/schemas/identify";
-import { linkRejectionSchema } from "@/schemas/link";
+import type { FrameMode, IdentifyResponse, QuotaInfo } from "@/schemas/identify";
 
 // Envoi du paquet d'images (jamais la vidéo, invariant 1) ou d'une description (U35), et lecture validée de
 // la réponse, commune aux deux.
@@ -29,15 +19,6 @@ export type IdentifyFailure =
   | { kind: "unavailable" };
 
 export type IdentifyCall = { ok: true; response: IdentifyResponse } | { ok: false; failure: IdentifyFailure };
-
-const successSchema = z.object({ ok: z.literal(true), data: identifyResponseSchema });
-const errorSchema = z.object({
-  ok: z.literal(false),
-  error: z.object({
-    code: errorCodeSchema,
-    details: z.object({ quota: quotaInfoSchema.optional(), reason: linkRejectionSchema.optional() }).optional(),
-  }),
-});
 
 export async function sendFrames(frames: readonly Blob[], mode: FrameMode, signal?: AbortSignal): Promise<IdentifyCall> {
   const body = new FormData();
@@ -72,8 +53,10 @@ async function postIdentify(
 ): Promise<IdentifyCall> {
   const signal = init.signal;
   let payload: unknown;
+  let schemas: typeof import("@/client/responses");
   try {
-    const response = await fetch(url, init);
+    const [response, loaded] = await Promise.all([fetch(url, init), import("@/client/responses")]);
+    schemas = loaded;
     payload = await response.json();
   } catch (error) {
     if (signal?.aborted) {
@@ -82,11 +65,11 @@ async function postIdentify(
     return { ok: false, failure: { kind: "unavailable" } };
   }
 
-  const success = successSchema.safeParse(payload);
+  const success = schemas.identifyResponse.safeParse(payload);
   if (success.success) {
     return { ok: true, response: success.data.data };
   }
-  const failure = errorSchema.safeParse(payload);
+  const failure = schemas.identifyErrorResponse.safeParse(payload);
   if (!failure.success) {
     return { ok: false, failure: { kind: "unavailable" } };
   }

@@ -1,21 +1,14 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CircleCheck } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
+import { MOTION_OK, useDemoLoop, useMediaQuery, whenIdle } from "@/client/motion/use-demo-loop";
 import { HOME_TEXT } from "@/content/fr/home";
 
 import { DEMO_FALLBACK, DemoPhone, type DemoTitle } from "./demo-phone";
-import { addDemoSequence } from "./demo-timeline";
+import { MotionToggle } from "./motion-toggle";
 import { SectionHeading } from "./section-heading";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-// Étape mise en avant à chaque moment de la démonstration (étiquettes de demo-timeline.ts).
-const STEP_LABELS = [["clip"], ["extract", "analyse"], ["result"]] as const;
 
 // Comment ça marche (U43, AD-48) : une carte violette où les trois étapes s'allument tour à tour pendant que le
 // téléphone rejoue l'identification. Sur ordinateur, la section reste épinglée environ un écran et demi et
@@ -25,42 +18,30 @@ export function HowItWorks({ demoTitle = DEMO_FALLBACK }: { demoTitle?: DemoTitl
   const { howItWorks } = HOME_TEXT;
   const scope = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: ".how-stage",
-            start: "top top",
-            end: "+=150%",
-            pin: true,
-            scrub: 1,
-            anticipatePin: 1,
-          },
-        });
-        timeline.fromTo(".how-card", { scale: 0.9, y: 60 }, { scale: 1, y: 0, duration: 1, ease: "power2.out" });
-        timeline.set(".how-step", { opacity: 0.45 });
-        addDemoSequence(timeline, { hold: 0.6 });
-        STEP_LABELS.forEach((labels, index) => {
-          labels.forEach((label) => {
-            timeline.to(".how-step", { opacity: 0.45, duration: 0.2 }, label);
-            timeline.to(`.how-step-${index}`, { opacity: 1, duration: 0.2 }, label);
-          });
-        });
-      });
-      media.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
-        const loop = addDemoSequence(gsap.timeline({ repeat: -1, paused: true })).seek("result");
-        ScrollTrigger.create({
-          trigger: ".how-card",
-          start: "top 80%",
-          end: "bottom 20%",
-          onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
-        });
-      });
-    },
-    { scope },
-  );
+  const animated = useMediaQuery(MOTION_OK);
+  const desktop = useMediaQuery("(min-width: 1024px)");
+
+  useDemoLoop(scope, animated && !desktop);
+
+  useEffect(() => {
+    const element = scope.current;
+    if (!animated || !desktop || !element) return;
+    let stop = () => {};
+    let active = true;
+    // Sur ordinateur, dès que possible : l'épinglage allonge la page et doit être posé avant le défilement.
+    const cancel = whenIdle(() => {
+      import("./steps-motion")
+        .then(({ startPinnedSteps }) => {
+          if (active) stop = startPinnedSteps(element);
+        })
+        .catch(() => {});
+    });
+    return () => {
+      active = false;
+      cancel();
+      stop();
+    };
+  }, [animated, desktop]);
 
   return (
     <section ref={scope} id="comment-ca-marche" aria-labelledby="how-title" className="scroll-mt-16 py-16 md:py-24">
@@ -92,8 +73,10 @@ export function HowItWorks({ demoTitle = DEMO_FALLBACK }: { demoTitle?: DemoTitl
               </li>
             ))}
           </ol>
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-4">
             <DemoPhone title={demoTitle} />
+            {/* Sur ordinateur, l'animation suit le défilement : rien à mettre en pause. */}
+            <MotionToggle className="hover:bg-inverse-foreground/10 hover:text-inverse-foreground lg:hidden" />
           </div>
         </div>
       </div>

@@ -3,17 +3,16 @@
 import { ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useMemo, useState } from "react";
-import { z } from "zod";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { TITLE_TEXT } from "@/content/fr/title";
-import { ACCESS_TYPES, type WatchAvailability, watchAvailabilitySchema } from "@/schemas/watch";
+import type { WatchAvailability } from "@/schemas/watch";
+import { ACCESS_TYPES } from "@/shared/watch";
 
 // « Où regarder » (U16) : chargé dans le navigateur, car il dépend du pays du visiteur alors que la fiche
 // est la même pour tous (mise en cache). Pays déduit par Vercel, modifiable par l'utilisateur.
 
 const LOGO_BASE = "https://image.tmdb.org/t/p/w92";
-const responseSchema = z.object({ ok: z.literal(true), data: watchAvailabilitySchema });
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; availability: WatchAvailability };
 
@@ -27,10 +26,12 @@ export function WatchProviders({ mediaType, tmdbId }: { mediaType: "movie" | "tv
   useEffect(() => {
     const controller = new AbortController();
     const query = requestedCountry ? `?country=${requestedCountry}` : "";
-    fetch(`/api/titles/${mediaType}/${tmdbId}/watch${query}`, { signal: controller.signal })
-      .then((response) => response.json())
-      .then((body: unknown) => {
-        const parsed = responseSchema.safeParse(body);
+    Promise.all([
+      fetch(`/api/titles/${mediaType}/${tmdbId}/watch${query}`, { signal: controller.signal }).then((response) => response.json()),
+      import("@/client/responses"),
+    ])
+      .then(([body, { watchResponse }]) => {
+        const parsed = watchResponse.safeParse(body);
         setState(parsed.success ? { status: "ready", availability: parsed.data.data } : { status: "error" });
       })
       .catch(() => {

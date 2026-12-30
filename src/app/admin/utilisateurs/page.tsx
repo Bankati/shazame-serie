@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ScrollRegion } from "@/components/layout/scroll-region";
 import { UserStatusForm } from "@/components/admin/user-status-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       </p>
 
       {users.length ? (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <ScrollRegion label={text.table.caption} className="rounded-lg border border-border bg-card">
           <table className="w-full min-w-[44rem] text-sm text-card-foreground">
             <caption className="sr-only">{text.table.caption}</caption>
             <thead className="border-b border-border text-muted-foreground">
@@ -116,7 +117,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       ) : null}
     </div>
   );

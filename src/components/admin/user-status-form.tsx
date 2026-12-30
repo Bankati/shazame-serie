@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import type { FormAction } from "@/components/auth/form-parts";
 import { ADMIN_TEXT } from "@/content/fr/admin";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 
 function StatusButton({ suspend }: { suspend: boolean }) {
   const { pending } = useFormStatus();

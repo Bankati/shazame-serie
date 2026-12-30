@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ScrollRegion } from "@/components/layout/scroll-region";
 import { ADMIN_TEXT } from "@/content/fr/admin";
 import { formatParisDateTime } from "@/lib/paris-time";
 import { cn } from "@/lib/utils";
@@ -59,7 +60,7 @@ export default async function AdminReportsPage({
       </nav>
 
       {rows.length ? (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <ScrollRegion label={text.table.caption} className="rounded-lg border border-border bg-card">
           <table className="w-full min-w-[44rem] text-sm text-card-foreground">
             <caption className="sr-only">{`${text.table.caption}, ${text.statuses[status]}, ${text.page(page)}`}</caption>
             <thead className="border-b border-border text-muted-foreground">
@@ -97,7 +98,7 @@ export default async function AdminReportsPage({
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       ) : (
         <p className="text-sm text-muted-foreground">{text.empty}</p>
       )}

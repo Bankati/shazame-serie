@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/share/share-button";
 import { WatchlistButton } from "@/components/watchlist/watchlist-button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { IDENTIFY_TEXT } from "@/content/fr/identify";
 import { REPORT_TEXT } from "@/content/fr/report";
 import { titlePath } from "@/lib/title-url";
@@ -93,18 +92,4 @@ function MainTitle({ title }: { title: IdentifiedTitle }) {
 function SelectedLead({ response, selectedKey }: { response: IdentifyResponse; selectedKey: string }) {
   const lead = response.alternatives.find((title) => keyOf(title) === selectedKey);
   return lead ? <MainTitle title={lead} /> : null;
-}
-
-/** Squelette aux dimensions finales pendant l'analyse (pas de saut de mise en page). */
-export function IdentificationResultSkeleton() {
-  return (
-    <div className="flex gap-4" aria-hidden="true">
-      <Skeleton className="h-36 w-24 shrink-0 rounded-poster" />
-      <div className="flex flex-1 flex-col gap-2">
-        <Skeleton className="h-7 w-3/4" />
-        <Skeleton className="h-4 w-1/3" />
-        <Skeleton className="h-7 w-40" />
-      </div>
-    </div>
-  );
 }

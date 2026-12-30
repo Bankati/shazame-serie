@@ -3,15 +3,8 @@ import "server-only";
 import type { z } from "zod";
 
 import { AUTH_TEXT } from "@/content/fr/auth";
-import {
-  emailLinkSchema,
-  type FormState,
-  googleInputSchema,
-  newPasswordInputSchema,
-  passwordResetInputSchema,
-  signInInputSchema,
-  signUpInputSchema,
-} from "@/schemas/auth";
+import { emailLinkSchema, googleInputSchema, newPasswordInputSchema, passwordResetInputSchema, signInInputSchema, signUpInputSchema } from "@/schemas/auth";
+import { type FormState } from "@/shared/form-state";
 import type { RateLimitResult } from "@/server/http/rate-limit";
 import { log } from "@/server/log";
 import { errorCode } from "@/server/log-error";

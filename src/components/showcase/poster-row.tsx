@@ -3,21 +3,41 @@
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { m } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SHOWCASE_TEXT } from "@/content/fr/showcase";
 
 import { PosterCard, type PosterItem } from "./poster-card";
 
+// Avance avec laquelle une rangée est préparée avant d'entrer dans l'écran.
+const NEAR_SCREEN = "300px 0px";
+
 const STAGGER = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } } as const;
 
 // Rangée d'affiches à faire glisser (doigt, souris, flèches) : Embla en défilement libre. Les affiches
-// apparaissent en cascade quand la rangée entre dans l'écran.
+// apparaissent en cascade quand la rangée entre dans l'écran. Embla mesure toutes les affiches au démarrage : il ne
+// démarre qu'à l'approche de l'écran, pour ne pas bloquer le premier affichage (U31).
 export function PosterRow({ id, title, titles }: { id: string; title: string; titles: readonly PosterItem[] }) {
-  const [viewportRef, api] = useEmblaCarousel({ align: "start", dragFree: true, containScroll: "trimSnaps" });
+  const viewport = useRef<HTMLDivElement>(null);
+  const [startCarousel, api] = useEmblaCarousel({ align: "start", dragFree: true, containScroll: "trimSnaps" });
   const [edges, setEdges] = useState({ previous: false, next: true });
   const { rows } = SHOWCASE_TEXT;
+
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        startCarousel(element);
+      },
+      { rootMargin: NEAR_SCREEN },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [startCarousel]);
 
   const update = useCallback(() => {
     if (!api) return;
@@ -54,7 +74,7 @@ export function PosterRow({ id, title, titles }: { id: string; title: string; ti
           </RowButton>
         </div>
       </div>
-      <div ref={viewportRef} className="mt-2 overflow-hidden">
+      <div ref={viewport} className="mt-2 overflow-hidden">
         <m.ul
           className="mx-auto flex max-w-6xl gap-4 px-4 py-4 sm:px-6"
           variants={STAGGER}

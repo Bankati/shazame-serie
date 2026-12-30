@@ -15,6 +15,8 @@ export function Logo({ tone = "default", className }: LogoProps) {
   return (
     <Link
       href="/"
+      // Pas de préchargement : la vitrine a ses propres animations, inutiles aux pages de l'application (U31).
+      prefetch={false}
       aria-label={`${APP_TEXT.name}, ${LAYOUT_TEXT.homeLinkLabel}`}
       className={cn(
         "inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -26,7 +28,7 @@ export function Logo({ tone = "default", className }: LogoProps) {
       </span>
       <span
         className={cn(
-          "font-display text-xl font-bold whitespace-nowrap",
+          "font-display text-lg font-bold whitespace-nowrap sm:text-xl",
           tone === "inverse" ? "text-inverse-foreground" : "text-foreground",
         )}
       >

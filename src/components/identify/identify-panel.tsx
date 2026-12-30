@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { type ExtractionState, useFrameExtraction } from "@/client/frames/use-frame-extraction";
@@ -18,10 +19,12 @@ import { ClipDropzone } from "./clip-dropzone";
 import { DescriptionForm } from "./description-form";
 import { ExcerptPicker } from "./excerpt-picker";
 import { FilmStrip } from "./film-strip";
-import { IdentificationResultSkeleton } from "./identification-result";
 import { type IdentifyTab, IdentifyTabs } from "./identify-tabs";
 import { LinkForm } from "./link-form";
-import { ResultDialog } from "./result-dialog";
+import { IdentificationResultSkeleton } from "./result-skeleton";
+
+// Téléchargée avec le premier résultat (U31).
+const ResultDialog = dynamic(() => import("./result-dialog").then((module) => module.ResultDialog), { ssr: false });
 
 // Carte d'identification de l'accueil : onglets « Vidéo, image » (extraction locale U06, U33, U34),
 // « Description » (U35) et « Lien » (U36). Résultat dans une fenêtre (U12). Le compteur de l'en-tête suit le quota.

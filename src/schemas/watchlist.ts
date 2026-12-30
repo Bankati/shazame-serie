@@ -18,7 +18,3 @@ export type WatchlistState = z.infer<typeof watchlistStateSchema>;
 
 /** Réponse d'un ajout ou d'un retrait : nombre de titres après l'opération. */
 export const watchlistChangeSchema = z.object({ count: z.number().int().nonnegative(), limit: z.number().int().positive().nullable() });
-
-export function watchlistKey(item: WatchlistItem): string {
-  return `${item.mediaType}-${item.tmdbId}`;
-}

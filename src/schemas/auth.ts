@@ -1,11 +1,8 @@
 import { z } from "zod";
 
-// Entrées des formulaires de compte (U04). Les mêmes bornes sont posées en HTML (type, minLength, maxLength).
+import { EMAIL_MAX, PASSWORD_MAX, PASSWORD_MIN } from "@/shared/form-state";
 
-export const PASSWORD_MIN = 8;
-// Supabase (bcrypt) ignore tout au-delà de 72 octets : on refuse plutôt que de tronquer en silence.
-export const PASSWORD_MAX = 72;
-export const EMAIL_MAX = 254;
+// Entrées des formulaires de compte (U04). Les mêmes bornes sont posées en HTML (type, minLength, maxLength).
 
 const email = z.string().trim().toLowerCase().max(EMAIL_MAX).pipe(z.email());
 const newPassword = z
@@ -39,15 +36,3 @@ export const emailLinkSchema = z.object({
   token_hash: z.string().min(8).max(512),
   type: z.enum(["email", "signup", "recovery"]),
 });
-
-/**
- * État renvoyé par une Server Action de formulaire (useActionState). `redirect` : le navigateur part vers
- * la page cible et recharge le compte et le quota de l'en-tête (src/client/account/session.ts).
- */
-export type FormState =
-  | { status: "idle" }
-  | { status: "redirect"; to: string }
-  | { status: "success"; message: string }
-  | { status: "error"; message: string; fields?: Partial<Record<string, string>>; email?: string };
-
-export const IDLE_FORM: FormState = { status: "idle" };

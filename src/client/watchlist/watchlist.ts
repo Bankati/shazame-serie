@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { z } from "zod";
 
-import { errorCodeSchema } from "@/schemas/errors";
-import { type WatchlistItem, watchlistChangeSchema, watchlistKey, watchlistStateSchema } from "@/schemas/watchlist";
+import type { WatchlistItem } from "@/schemas/watchlist";
+import { watchlistKey } from "@/shared/watchlist-key";
 
 // Liste de suivi côté navigateur (U18) : chargée une fois (GET /api/watchlist), partagée par tous les boutons
 // de la page, mise à jour de façon optimiste puis confirmée ou annulée par le serveur. Les fiches étant en
@@ -23,10 +22,6 @@ let current: WatchlistStore = LOADING;
 let started = false;
 let generation = 0;
 const listeners = new Set<() => void>();
-
-const stateResponse = z.object({ ok: z.literal(true), data: watchlistStateSchema });
-const changeResponse = z.object({ ok: z.literal(true), data: watchlistChangeSchema });
-const errorResponse = z.object({ ok: z.literal(false), error: z.object({ code: errorCodeSchema }) });
 
 function publish(state: WatchlistStore): void {
   current = state;
@@ -48,7 +43,8 @@ async function load(): Promise<void> {
     if (response.status === 401) {
       next = { status: "visitor" };
     } else {
-      const parsed = stateResponse.safeParse(await response.json());
+      const { watchlistStateResponse } = await import("@/client/responses");
+      const parsed = watchlistStateResponse.safeParse(await response.json());
       if (parsed.success) {
         const { items, limit } = parsed.data.data;
         next = { status: "ready", keys: new Set(items.map(watchlistKey)), count: items.length, limit };
@@ -101,7 +97,8 @@ export async function toggleWatchlist(item: WatchlistItem): Promise<{ ok: true }
       keepalive: true,
     });
     const body: unknown = await response.json();
-    const success = changeResponse.safeParse(body);
+    const { errorResponse, watchlistChangeResponse } = await import("@/client/responses");
+    const success = watchlistChangeResponse.safeParse(body);
     if (success.success) {
       if (current.status === "ready") publish({ ...current, count: success.data.data.count, limit: success.data.data.limit });
       return { ok: true };

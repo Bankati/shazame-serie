@@ -559,12 +559,12 @@ Dernière mise à jour : 16 octobre 2026 (U12)
 | Radius | none |
 | Texte principal | `text-sm font-medium text-muted-foreground` ; ≤ 3 restantes `text-warning` |
 | Texte secondaire | none |
-| Espacement | `gap-1.5` ; dans l'en-tête `gap-3` avec le menu |
+| Espacement | `gap-1.5` ; dans l'en-tête `gap-1`, puis `sm:gap-3` avec le menu |
 | Hover / focus | none (non interactif) |
 | Ombre | none |
 | Accent | icône `Clapperboard` `size-4` |
 
-**Notes de pattern :** texte court (« 2 restantes ») jusqu'à `2xl`, complet au-delà (« 2 identifications restantes aujourd'hui ») : place libérée pour le compte dans l'en-tête (U04). Rechargé après une connexion ou une déconnexion (`reloadQuota`). Région `aria-live="polite"`. Alimenté par `useQuota()` (`GET /api/quota`, puis chaque réponse d'identification). Rien n'est affiché tant que le quota n'est pas connu (pas de saut de mise en page notable dans l'en-tête).
+**Notes de pattern :** nombre seul sous `sm` (texte en `sr-only`, U31 : le menu sortait de l'écran à 360 px), texte court (« 2 restantes ») jusqu'à `2xl`, complet au-delà (« 2 identifications restantes aujourd'hui ») : place libérée pour le compte dans l'en-tête (U04). Rechargé après une connexion ou une déconnexion (`reloadQuota`). Région `aria-live="polite"`. Alimenté par `useQuota()` (`GET /api/quota`, puis chaque réponse d'identification). Rien n'est affiché tant que le quota n'est pas connu (pas de saut de mise en page notable dans l'en-tête).
 
 ### Fiche titre : TitleHeader, TrailerPlayer, CastRow, SimilarTitles (PosterCard), SourceAttribution
 
@@ -988,3 +988,22 @@ Dernière mise à jour : 2 décembre 2026
 | Accent | icônes `Download` et `Trash2` (`size-5`) |
 
 **Notes de pattern :** pas de fenêtre : chaque action ouvre un panneau en place (`aria-expanded`, `aria-controls`). Compte avec mot de passe : `PasswordField` obligatoire. Compte Google : texte « connexion récente » ou, sinon, `GoogleSubmit` « Confirmer avec Google » qui revient sur `/compte?confirmer=export|suppression` avec le bon panneau ouvert. Suppression : case « Je comprends… » obligatoire avant l'envoi. Messages : `role="alert"` (erreur), `role="status"` (fichier téléchargé). La page « Compte supprimé » reprend la mise en page de `/bienvenue` (colonne `max-w-2xl`, titre `font-display text-display`, bouton `h-11`).
+
+### ScrollRegion, MotionToggle (U31)
+
+Fichiers : `src/components/layout/scroll-region.tsx`, `src/components/home/motion-toggle.tsx`
+Dernière mise à jour : 30 décembre 2026
+
+| Propriété | Classe |
+| --- | --- |
+| Arrière-plan | `ScrollRegion` : donné par l'appelant (`bg-card`) ; `MotionToggle` : bouton `ghost` |
+| Bordure | `ScrollRegion` : donnée par l'appelant (`border border-border`) |
+| Radius | `rounded-lg` (admin), `rounded-xl` (tarifs) |
+| Texte principal | `MotionToggle` : `text-sm` |
+| Texte secondaire | none |
+| Espacement | `MotionToggle` : `h-11 gap-2 px-4` |
+| Hover / focus | `ScrollRegion` : `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` ; `MotionToggle` sur fond violet : `hover:bg-inverse-foreground/10 hover:text-inverse-foreground` |
+| Ombre | none |
+| Accent | icônes `Pause` / `Play` `size-4` |
+
+**Notes de pattern :** tout contenu à défilement horizontal passe par `ScrollRegion` (`role="group"`, nom, `tabIndex={0}`, `relative` pour contenir les textes `sr-only`), sauf les carrousels Embla. `MotionToggle` est caché avec « moins d'animations ». En-têtes : `bg-background/95` (à `/85`, les liens tombaient à 4,3:1 au-dessus du violet). Grilles à une colonne sur mobile : toujours `grid-cols-1`, sinon un contenu large fait déborder la page. `/imprint audit` du 30 décembre 2026 : aucune couleur hors tokens, aucun focus invisible.

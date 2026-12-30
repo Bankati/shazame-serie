@@ -31,6 +31,7 @@ export const LAYOUT_TEXT = {
     account: "Compte",
     signIn: "Connexion",
     floating: "Identifier un titre",
+    shortcut: "Raccourci",
   },
   footer: {
     tagline: "Le titre de cet extrait, sa fiche et où le regarder, en quelques secondes.",

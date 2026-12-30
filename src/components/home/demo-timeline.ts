@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 
 // Séquence du téléphone de démonstration (U43) : extrait → images extraites → analyse → résultat. Les sélecteurs
 // visent les classes `demo-*` de DemoPhone ; ils sont limités au composant appelant par le contexte GSAP
-// (useGSAP + scope). Les étiquettes `clip`, `extract`, `analyse` et `result` servent à la section des étapes.
+// (gsap.context, demo-motion.ts). Les étiquettes `clip`, `extract`, `analyse` et `result` servent à la section des étapes.
 
 export const DEMO_LABELS = ["clip", "extract", "analyse", "result"] as const;
 
@@ -22,7 +22,7 @@ export function addDemoSequence(
     .set(".demo-screen", { autoAlpha: 0, y: 16 })
     .set(".demo-progress", { scaleX: 0 })
     .set(".demo-ring", { strokeDashoffset: 100 })
-    .set(".demo-scan", { left: "0%" })
+    .set(".demo-scan", { xPercent: 0 })
     .addLabel("clip")
     .to(screen(0), into)
     .to(".demo-progress", { scaleX: 1, duration: 1.4 * hold, ease: "none" })
@@ -36,7 +36,7 @@ export function addDemoSequence(
     .to(screen(1), out)
     .addLabel("analyse")
     .to(screen(2), into, "<")
-    .to(".demo-scan", { left: "100%", duration: 0.7 * hold, repeat: 1, yoyo: true, ease: "sine.inOut" })
+    .to(".demo-scan", { xPercent: 100, duration: 0.7 * hold, repeat: 1, yoyo: true, ease: "sine.inOut" })
     .to(".demo-ring", { strokeDashoffset: 0, duration: 1.4 * hold, ease: "power2.inOut" }, "<")
     .to(screen(2), out)
     .addLabel("result")

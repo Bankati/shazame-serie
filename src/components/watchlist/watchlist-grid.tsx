@@ -14,7 +14,7 @@ import { LAYOUT_TEXT } from "@/content/fr/layout";
 import { WATCHLIST_TEXT } from "@/content/fr/watchlist";
 import { titlePath } from "@/lib/title-url";
 import { posterUrl } from "@/lib/tmdb-image";
-import { watchlistKey } from "@/schemas/watchlist";
+import { watchlistKey } from "@/shared/watchlist-key";
 import type { MediaType } from "@/server/catalog/catalog-provider";
 
 export type WatchlistGridItem = {

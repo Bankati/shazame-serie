@@ -2,16 +2,14 @@
 
 import { Check, Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { z } from "zod";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { type CatalogSearchResult, catalogSearchResponseSchema } from "@/schemas/report";
+import type { CatalogSearchResult } from "@/schemas/report";
 
 import { TitlePoster } from "./title-poster";
 
 const SEARCH_DELAY_MS = 350;
-const searchResponse = z.object({ ok: z.literal(true), data: catalogSearchResponseSchema });
 
 type SearchState = { status: "idle" } | { status: "loading" } | { status: "ready"; results: CatalogSearchResult[] } | { status: "error" };
 
@@ -46,10 +44,12 @@ export function CatalogTitlePicker({
     const controller = new AbortController();
     const timer = setTimeout(() => {
       setSearch({ status: "loading" });
-      fetch(`/api/catalog/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
-        .then((response) => response.json())
-        .then((body: unknown) => {
-          const parsed = searchResponse.safeParse(body);
+      Promise.all([
+        fetch(`/api/catalog/search?q=${encodeURIComponent(q)}`, { signal: controller.signal }).then((response) => response.json()),
+        import("@/client/responses"),
+      ])
+        .then(([body, { catalogSearchResponse }]) => {
+          const parsed = catalogSearchResponse.safeParse(body);
           setSearch(parsed.success ? { status: "ready", results: parsed.data.data.results } : { status: "error" });
         })
         .catch(() => {

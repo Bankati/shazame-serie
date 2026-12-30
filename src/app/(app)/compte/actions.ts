@@ -1,6 +1,6 @@
 "use server";
 
-import type { FormState } from "@/schemas/auth";
+import type { FormState } from "@/shared/form-state";
 import { renameAccount } from "@/server/account/account-requests";
 
 // Server Action du profil (U05) : aucune logique ici, tout est dans src/server/account.

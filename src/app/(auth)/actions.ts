@@ -1,6 +1,6 @@
 "use server";
 
-import type { FormState } from "@/schemas/auth";
+import type { FormState } from "@/shared/form-state";
 import { authContext, authDeps } from "@/server/auth/auth-deps";
 import {
   requestPasswordReset,

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { type FormAction, fieldError, FormField, FormMessage, globalError, SubmitButton } from "@/components/auth/form-parts";
 import { ADMIN_TEXT } from "@/content/fr/admin";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 
 type Props = {
   action: FormAction;

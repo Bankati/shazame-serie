@@ -11,7 +11,7 @@ import type { GenreTile } from "@/server/catalog/home-showcase";
 
 import { PosterCard } from "./poster-card";
 
-const BACKDROP_BASE = "https://image.tmdb.org/t/p/w780";
+const BACKDROP_BASE = "https://image.tmdb.org/t/p/w300";
 const MAX_RESULTS = 12;
 
 // « Explorer par genre » : tuiles de genres (image d'un film du genre), puis la grille des films du genre

@@ -11,7 +11,8 @@ import { toggleWatchlist, useWatchlist } from "@/client/watchlist/watchlist";
 import { Button } from "@/components/ui/button";
 import { WATCHLIST_TEXT } from "@/content/fr/watchlist";
 import { cn } from "@/lib/utils";
-import { type WatchlistItem, watchlistKey } from "@/schemas/watchlist";
+import { type WatchlistItem } from "@/schemas/watchlist";
+import { watchlistKey } from "@/shared/watchlist-key";
 
 // « Ajouter à ma liste » / « Dans ma liste » (U18, ui-context.md : action secondaire du résultat et de la
 // fiche). Optimiste : l'état change au clic, puis revient en arrière avec un message si le serveur refuse.

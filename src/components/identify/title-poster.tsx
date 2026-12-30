@@ -15,11 +15,13 @@ type TitlePosterProps = {
   /** Texte alternatif ; par défaut « Affiche de {titre} ({année}) ». */
   alt?: string;
   className?: string;
+  /** Image principale de la page (fiche) : demandée tout de suite, avant les autres. */
+  eager?: boolean;
 };
 
 // Affiche TMDB au ratio 2:3, `rounded-poster` (ui-context.md). Servie sans l'optimiseur Vercel :
 // TMDB fournit déjà la taille demandée (next.config.ts, library-docs.md).
-export function TitlePoster({ title, year, posterPath, size, width, alt, className }: TitlePosterProps) {
+export function TitlePoster({ title, year, posterPath, size, width, alt, className, eager = false }: TitlePosterProps) {
   const { card } = IDENTIFY_TEXT;
   const src = posterUrl(posterPath, size);
   const height = Math.round((width * 3) / 2);
@@ -43,6 +45,8 @@ export function TitlePoster({ title, year, posterPath, size, width, alt, classNa
       width={width}
       height={height}
       unoptimized
+      preload={eager}
+      fetchPriority={eager ? "high" : undefined}
       className={cn("shrink-0 rounded-poster bg-muted object-cover", className)}
     />
   );

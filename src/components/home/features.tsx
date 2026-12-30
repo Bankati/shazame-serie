@@ -18,15 +18,15 @@ export function Features() {
       <div className="mx-auto flex max-w-6xl flex-col gap-16 md:gap-24">
         <SectionHeading id="features-title" eyebrow={features.eyebrow} title={features.title} highlight={features.highlight} subtitle={features.subtitle} />
         {features.showcase.map((item, index) => (
-          <div key={item.title} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
-            <div className={cn("flex flex-col gap-3", index % 2 === 1 && "md:order-2")}>
+          <div key={item.title} className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-16">
+            <div className={cn("flex min-w-0 flex-col gap-3", index % 2 === 1 && "md:order-2")}>
               <p className="text-xs font-semibold uppercase tracking-widest text-brand-strong">{item.eyebrow}</p>
               <h3 className="font-display text-display font-bold">
                 <TwoTone text={item.title} highlight={item.highlight} />
               </h3>
               <p className="text-base text-muted-foreground md:text-lg">{item.description}</p>
             </div>
-            <div className={cn(index % 2 === 1 && "md:order-1")}>{mocks[index]}</div>
+            <div className={cn("min-w-0", index % 2 === 1 && "md:order-1")}>{mocks[index]}</div>
           </div>
         ))}
         <p className="text-center text-sm text-muted-foreground">{features.mock.note}</p>

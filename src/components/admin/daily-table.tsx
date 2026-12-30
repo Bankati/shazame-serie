@@ -1,3 +1,4 @@
+import { ScrollRegion } from "@/components/layout/scroll-region";
 import { ADMIN_TEXT } from "@/content/fr/admin";
 
 export type DailyRow = {
@@ -18,7 +19,7 @@ const CELL = "px-3 py-2 text-right tabular-nums";
 export function DailyTable({ rows }: { rows: DailyRow[] }) {
   const text = ADMIN_TEXT.dashboard.table;
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+    <ScrollRegion label={text.caption} className="rounded-lg border border-border bg-card">
       <table className="w-full min-w-[40rem] text-sm text-card-foreground">
         <caption className="sr-only">{text.caption}</caption>
         <thead className="border-b border-border text-muted-foreground">
@@ -62,6 +63,6 @@ export function DailyTable({ rows }: { rows: DailyRow[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

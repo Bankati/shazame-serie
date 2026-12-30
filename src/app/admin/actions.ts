@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import type { FormState } from "@/schemas/auth";
+import type { FormState } from "@/shared/form-state";
 import { changeSetting, changeUserStatus, reviewReportRequest, syncSubscriptionRequest } from "@/server/admin/admin-requests";
 
 // Server Actions du back-office (U26) : aucune logique ici, tout est dans src/server/admin.

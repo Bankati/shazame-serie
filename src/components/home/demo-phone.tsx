@@ -101,7 +101,10 @@ export function DemoPhone({ title, className }: { title: DemoTitle; className?: 
           <Screen step={2} hidden>
             <div className="relative">
               <Thumbs posterSrc={title.posterSrc} />
-              <span className="demo-scan absolute inset-y-0 left-0 w-1 rounded-full bg-brand-light shadow-lg" />
+              {/* Cadre déplacé par `transform` (sans recalcul de mise en page) ; seule la barre se voit. */}
+              <span className="demo-scan absolute inset-0">
+                <span className="absolute inset-y-0 left-0 w-1 rounded-full bg-brand-light shadow-lg" />
+              </span>
             </div>
             <div className="flex items-center gap-3">
               <svg viewBox="0 0 36 36" className="size-10 shrink-0 -rotate-90">

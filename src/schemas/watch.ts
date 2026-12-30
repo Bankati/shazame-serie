@@ -2,9 +2,6 @@ import { z } from "zod";
 
 // Contrat de GET /api/titles/{movie|tv}/{id}/watch (U16), partagé entre serveur et navigateur.
 
-export const ACCESS_TYPES = ["flatrate", "free", "ads", "rent", "buy"] as const;
-export type AccessType = (typeof ACCESS_TYPES)[number];
-
 export const watchServiceSchema = z.object({
   id: z.number().int(),
   name: z.string(),

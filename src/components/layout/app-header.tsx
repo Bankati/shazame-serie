@@ -18,8 +18,8 @@ export function AppHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <Logo />
         <nav aria-label={LAYOUT_TEXT.app.label} className="hidden md:block">
           <ul className="flex items-center gap-1">
@@ -43,7 +43,7 @@ export function AppHeader() {
             })}
           </ul>
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <QuotaCounter />
           <ThemeToggle />
           <AccountMenu />

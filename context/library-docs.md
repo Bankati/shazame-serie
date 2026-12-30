@@ -17,7 +17,7 @@ Relevées sur le registre npm le **4 octobre 2026**, révisées en U01 le **7 oc
 | Paquet | Version | Rôle |
 | --- | --- | --- |
 | `next` / `eslint-config-next` | 16.4.6 (installé le 22 novembre 2026 : correctifs de sécurité de cache et de cookies, dont GHSA-f3mh-rxg3-f5g2 et GHSA-rhh4-g77r-r9qj ; le build de Next 16.4.2 s'arrêtait sur une alerte de sécurité. Avant : 16.4.2 le 22 octobre 2026) | Framework |
-| `gsap` / `@gsap/react` | 3.15.0 / 2.1.2 (installés le 23 octobre 2026, U43) | Animations du hero et des étapes |
+| `gsap` | 3.15.0 (installé le 23 octobre 2026, U43 ; `@gsap/react` retiré en U31) | Animations du hero et des étapes |
 | `react` / `react-dom` | 19.3.0 (installé) | UI |
 | `typescript` | 6.0.3 (installé, AD-21) | Typage (voir note) |
 | `tailwindcss` | 4.3.3 | Styles |
@@ -48,6 +48,7 @@ Relevées sur le registre npm le **4 octobre 2026**, révisées en U01 le **7 oc
 | `@types/node` | 24.19.1 | Types alignés sur le runtime Node 24 (ne pas prendre la dernière majeure) |
 | `eslint` / `typescript-eslint` | 9.39.5 (installé, AD-21) / via `eslint-config-next` | Lint |
 | `@playwright/test` | 1.63.0 | Tests bout en bout |
+| `axe-core` | 4.13.0 (U31) | Règles WCAG dans `tests/e2e/accessibility.spec.ts`, développement seulement |
 
 Lockfile (piège rencontré en U01) : un `package-lock.json` écrit par npm 11.6 sous Windows omettait des dépendances WASM optionnelles (`@emnapi/runtime`, `@emnapi/core`) ; npm 11.19, livré avec Node 24.21 sur la CI, refuse alors `npm ci` (« Missing … from lock file »). Toujours modifier les dépendances avec le npm de Node 24 (ou `npx npm@<version de la CI> install`), et contrôler avant de pousser avec `npx npm@<version> ci --dry-run`.
 
@@ -83,8 +84,9 @@ Plans d'hébergement : **Vercel Pro** obligatoire (le plan Hobby est réservé �
 ## GSAP (hero animé, U43, AD-48)
 
 - Installés le 23 octobre 2026 : `gsap` **3.15.0** (avril 2026) et `@gsap/react` **2.1.2**. Licence « Standard » sans frais, ScrollTrigger compris.
-- API vérifiées dans les types installés : `useGSAP(callback, { scope })` (nettoyage automatique, sélecteurs limités au `scope`), `gsap.matchMedia().add(conditions, ctx => cleanup)` (les animations d'une condition sont annulées quand elle cesse), `gsap.quickTo(cible, propriété, vars)`, `ScrollTrigger` (`pin`, `scrub`, `onToggle`), `gsap.registerPlugin(useGSAP, ScrollTrigger)` au niveau du module client.
-- Règles du projet : toute animation passe par `gsap.matchMedia` avec `(prefers-reduced-motion: no-preference)` ; l'état affiché par le serveur doit être un état final lisible (écran du résultat), la boucle part de lui (`timeline.seek("result")`) pour éviter un saut au chargement. Composants `"use client"` seulement.
+- **Depuis U31** : `@gsap/react` retiré. GSAP ne s'importe que dans `demo-motion.ts`, `demo-timeline.ts` et `steps-motion.ts`, chargés par `import()` ; jamais dans un composant (53 Ko de plus au premier chargement). Nettoyage : `gsap.context(fn, scope)` puis `revert()`. Mouvement réduit : `useMediaQuery(MOTION_OK)` (`src/client/motion/use-demo-loop.ts`).
+- API vérifiées dans les types installés : `gsap.matchMedia().add(conditions, ctx => cleanup)` (les animations d'une condition sont annulées quand elle cesse), `gsap.quickTo(cible, propriété, vars)`, `ScrollTrigger` (`pin`, `scrub`, `onToggle`), `gsap.registerPlugin(ScrollTrigger)` au niveau du module.
+- Règles du projet : aucune animation sans `(prefers-reduced-motion: no-preference)` ; l'état affiché par le serveur doit être un état final lisible (écran du résultat), la boucle part de lui (`timeline.seek("result")`) pour éviter un saut au chargement. Composants `"use client"` seulement.
 
 ## React 19
 

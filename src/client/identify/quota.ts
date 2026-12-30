@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { z } from "zod";
 
-import { type QuotaInfo, quotaInfoSchema } from "@/schemas/identify";
+import type { QuotaInfo } from "@/schemas/identify";
 
 // Quota du jour partagé entre le compteur de l'en-tête et le panneau d'identification :
 // chargé une fois (GET /api/quota), puis mis à jour par chaque réponse d'identification.
@@ -24,8 +23,6 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-const responseSchema = z.object({ ok: z.literal(true), data: quotaInfoSchema });
-
 // Numéro de chargement : une réponse arrivée après un changement de session est ignorée.
 let generation = 0;
 
@@ -36,8 +33,8 @@ async function loadQuota(): Promise<void> {
   loading = true;
   const mine = generation;
   try {
-    const response = await fetch("/api/quota", { cache: "no-store" });
-    const parsed = responseSchema.safeParse(await response.json());
+    const [response, { quotaResponse }] = await Promise.all([fetch("/api/quota", { cache: "no-store" }), import("@/client/responses")]);
+    const parsed = quotaResponse.safeParse(await response.json());
     if (parsed.success && mine === generation) {
       publishQuota(parsed.data.data);
     }

@@ -8,7 +8,7 @@ import { type FormAction, PasswordField, useRedirect } from "@/components/auth/f
 import { GoogleSubmit } from "@/components/auth/google-submit";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_TEXT } from "@/content/fr/account";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 
 // « Vos données » (U24, RG15, CDC 13.4) : export et suppression du compte, chacun derrière une confirmation
 // d'identité. Compte avec mot de passe : le mot de passe. Compte Google : une connexion de moins de

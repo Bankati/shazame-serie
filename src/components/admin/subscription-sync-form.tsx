@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ADMIN_TEXT } from "@/content/fr/admin";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 
 function SubmitButton() {
   const { pending } = useFormStatus();

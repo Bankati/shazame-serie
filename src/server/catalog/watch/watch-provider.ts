@@ -1,6 +1,7 @@
 import "server-only";
 
-import { ACCESS_TYPES, type WatchAvailability, type WatchService } from "@/schemas/watch";
+import { type WatchAvailability, type WatchService } from "@/schemas/watch";
+import { ACCESS_TYPES } from "@/shared/watch";
 
 import type { MediaType } from "../catalog-provider";
 

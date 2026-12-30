@@ -3,7 +3,7 @@
 import { useActionState, useId } from "react";
 
 import { AUTH_TEXT } from "@/content/fr/auth";
-import { EMAIL_MAX, IDLE_FORM, PASSWORD_MAX, PASSWORD_MIN } from "@/schemas/auth";
+import { EMAIL_MAX, IDLE_FORM, PASSWORD_MAX, PASSWORD_MIN } from "@/shared/form-state";
 
 import {
   fieldError,

@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { ADMIN_TEXT } from "@/content/fr/admin";
-import type { FormState } from "@/schemas/auth";
+import type { FormState } from "@/shared/form-state";
 import type { Result } from "@/schemas/errors";
 import { type Account, requireAdmin } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";

@@ -11,6 +11,7 @@ export const HOME_TEXT = {
   // Démonstration animée du téléphone (U43, AD-48) : un exemple d'identification, pas un chiffre mesuré.
   demo: {
     label: "Démonstration : un extrait identifié en quatre étapes",
+    motion: { pause: "Mettre les animations en pause", play: "Relancer les animations" },
     clip: { source: "Extrait partagé", duration: "0:12", action: "Identifier" },
     extract: { title: "Images extraites", note: "La vidéo reste sur votre téléphone" },
     analyse: { title: "Analyse de la scène…", note: "Reconnaissance, puis vérification du titre" },

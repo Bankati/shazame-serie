@@ -1,6 +1,7 @@
 import { Check, CircleAlert, Minus, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 
+import { ScrollRegion } from "@/components/layout/scroll-region";
 import { TwoTone } from "@/components/layout/two-tone";
 import { PricingPlans } from "@/components/pricing/pricing-plans";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -50,7 +51,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/tarifs">
         <h2 id="comparison-title" className="font-display text-xl font-bold md:text-2xl">
           {comparison.title}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <ScrollRegion label={comparison.title} className="rounded-xl border border-border bg-card">
           <table className="w-full min-w-lg text-left text-sm md:text-base">
             <caption className="sr-only">{comparison.caption}</caption>
             <thead>
@@ -80,7 +81,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/tarifs">
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </section>
 
       <section aria-labelledby="pricing-faq-title" className="flex flex-col gap-4">

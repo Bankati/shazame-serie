@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AUTH_TEXT } from "@/content/fr/auth";
 import { cn } from "@/lib/utils";
-import type { FormState } from "@/schemas/auth";
+import type { FormState } from "@/shared/form-state";
 
 // Briques communes des formulaires de compte (U04) : champ, mot de passe, bouton d'envoi, message.
 

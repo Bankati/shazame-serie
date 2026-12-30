@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { z } from "zod";
 
-import { type AccountSummary, accountSummarySchema } from "@/schemas/account";
+import type { AccountSummary } from "@/schemas/account";
 
 // Compte connecté pour l'en-tête et le menu mobile (U04) : chargé une fois (GET /api/account), puis rechargé
 // à chaque connexion ou déconnexion (reloadAccount). Le layout ne lit pas la session côté serveur, pour que
@@ -15,8 +14,6 @@ const LOADING: AccountState = { status: "loading" };
 let current: AccountState = LOADING;
 let started = false;
 const listeners = new Set<() => void>();
-
-const responseSchema = z.object({ ok: z.literal(true), data: accountSummarySchema });
 
 function publish(state: AccountState): void {
   current = state;
@@ -41,8 +38,8 @@ async function load(): Promise<void> {
   const mine = generation;
   let account: AccountSummary["account"] = null;
   try {
-    const response = await fetch("/api/account", { cache: "no-store" });
-    const parsed = responseSchema.safeParse(await response.json());
+    const [response, { accountResponse }] = await Promise.all([fetch("/api/account", { cache: "no-store" }), import("@/client/responses")]);
+    const parsed = accountResponse.safeParse(await response.json());
     account = parsed.success ? parsed.data.data.account : null;
   } catch {
     // Service injoignable : on propose la connexion, le serveur revérifie de toute façon.

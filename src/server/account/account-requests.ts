@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { ACCOUNT_TEXT } from "@/content/fr/account";
-import type { FormState } from "@/schemas/auth";
+import type { FormState } from "@/shared/form-state";
 import { type Account, getCurrentAccount } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { type AttemptLimiter, buildLimiter } from "@/server/http/attempt-limiter";

@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { AUTH_TEXT } from "@/content/fr/auth";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 
 import { type FormAction, FormMessage, useRedirect } from "./form-parts";
 import { GoogleSubmit } from "./google-submit";

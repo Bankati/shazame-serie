@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { AUTH_TEXT } from "@/content/fr/auth";
 import { LAYOUT_TEXT } from "@/content/fr/layout";
-import { IDLE_FORM, PASSWORD_MAX, PASSWORD_MIN } from "@/schemas/auth";
+import { IDLE_FORM, PASSWORD_MAX, PASSWORD_MIN } from "@/shared/form-state";
 
 import { fieldError, type FormAction, FormMessage, globalError, PasswordField, SubmitButton } from "./form-parts";
 

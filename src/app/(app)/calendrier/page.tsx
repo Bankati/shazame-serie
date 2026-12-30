@@ -91,7 +91,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calendr
 
 function ReleaseGrid({ titles }: { titles: readonly ReleaseTitle[] }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {titles.map((title) => (
         <li key={`${title.mediaType}-${title.tmdbId}`}>
           <ReleaseCard title={title} />

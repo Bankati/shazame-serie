@@ -44,7 +44,7 @@ Les composants utilisent **les noms de classes de shadcn/ui** (`bg-background`, 
 | Contour de champ | `--input` | `border-input` | `#6B7280` | 4,8:1 (critère WCAG 1.4.11) |
 | Anneau de focus | `--ring` | `ring-ring`, `outline-ring` | `#0052CC` | |
 | Erreur | `--destructive` | `text-destructive`, `bg-destructive` | `#B91C1C` | 6,5:1 sur blanc |
-| Avertissement | `--warning` | `text-warning` | `#B45309` | 5,0:1 sur blanc (confiance moyenne, quota bas) |
+| Avertissement | `--warning` | `text-warning` | `#A34A08` | 5,9:1 sur blanc, 5,2:1 sur `--muted` (confiance moyenne, quota bas ; assombri en U31) |
 | Succès | `--success` | `text-success` | `#047857` | |
 
 ### Mise en place (U02)
@@ -83,7 +83,7 @@ Les composants utilisent **les noms de classes de shadcn/ui** (`bg-background`, 
   --brand-strong: #047857;
   --brand-subtle: #ECFDF5;
   --brand-subtle-foreground: #065F46;
-  --warning: #B45309;
+  --warning: #A34A08;
   --success: #047857;
 }
 
@@ -165,7 +165,7 @@ Composants métier attendus en V1 :
 | --- | --- |
 | `ClipDropzone` | Zone d'envoi (glisser, sélectionner), contraintes visibles : formats, 500 Mo (U33) |
 | `FilmStrip` | **Élément signature.** Bande noire à perforations, images extraites qui apparaissent une à une, marquées retenue / écartée |
-| `QuotaCounter` | « 12 identifications restantes aujourd'hui » toujours visible, passe en avertissement à ≤ 3 |
+| `QuotaCounter` | « 12 identifications restantes aujourd'hui » toujours visible (nombre seul sous `sm`, texte lu par les lecteurs d'écran), passe en avertissement à ≤ 3 |
 | `IdentificationResult` | Titre, affiche, année, confiance, alternatives, bouton de signalement |
 | `ConfidenceBadge` | Pourcentage + libellé texte, jamais la couleur seule |
 | `AlternativeList` | 3 alternatives compactes cliquables |
@@ -228,6 +228,7 @@ lucide-react, icônes au trait uniquement. Tailles : `size-4` en ligne, `size-5`
 
 - **Mise à jour du 16 octobre 2026 (AD-36, demande du fondateur : « beaucoup d'animations »)** : bibliothèque Motion (`motion/react`, composants `m.*` sous `LazyMotion` + `domAnimation`, `MotionProvider` dans le layout) et carrousels Embla. Accueil : vedette en fondu enchaîné avec zoom lent (`animate-ken-burns`), textes en cascade, rangées d'affiches qui apparaissent en cascade et se soulèvent au survol, genres avec recomposition animée, sections révélées au défilement (`Reveal`).
 - **Mise à jour du 23 octobre 2026 (AD-48, U43)** : GSAP pour le hero et « Comment ça marche » (téléphone de démonstration qui rejoue une identification ; section épinglée environ 1,5 écran sur ordinateur, boucle quand visible sur mobile ; inclinaison vers la souris). Motion reste utilisé ailleurs (rangées, `Reveal`, liste). Vedette en carrousel retirée. Pellicule de la dernière section en défilement continu (`animate-film-scroll`). Avec « moins d'animations », GSAP ne lance rien (`gsap.matchMedia`) et le téléphone montre l'écran du résultat.
+- **Mise à jour du 30 décembre 2026 (U31, AD-57)** : entrées du hero en CSS ; GSAP chargé après l'affichage, boucles arrêtées hors écran ; bouton « Mettre les animations en pause » (`MotionToggle`) obligatoire près de toute animation en boucle de plus de 5 s (WCAG 2.2.2).
 - Règle de performance : toute animation décorative continue se met en pause pendant l'analyse d'un clip (`data-pause-motion` posé par `IdentifyPanel`), sinon l'extraction des images ralentit fortement.
 - Moment orchestré du produit : l'apparition des images dans la pellicule puis la révélation du résultat (fenêtre).
 - `prefers-reduced-motion` : toutes les animations sont remplacées par un affichage immédiat (`MotionConfig reducedMotion="user"`, règle CSS globale, carrousel de la vedette sans défilement automatique). Le défilement automatique a un bouton pause.

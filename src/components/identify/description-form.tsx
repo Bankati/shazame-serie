@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { IDENTIFY_TEXT } from "@/content/fr/identify";
-import { DESCRIPTION_MAX_LENGTH, DESCRIPTION_MIN_LENGTH } from "@/schemas/describe";
+import { DESCRIPTION_MAX_LENGTH, DESCRIPTION_MIN_LENGTH } from "@/shared/form-state";
 
 type DescriptionFormProps = {
   onSubmit: (text: string) => void;

@@ -5,7 +5,7 @@ import { useActionState, useEffect } from "react";
 import { reloadAccount } from "@/client/account/account";
 import { fieldError, type FormAction, FormField, FormMessage, globalError, SubmitButton } from "@/components/auth/form-parts";
 import { ACCOUNT_TEXT } from "@/content/fr/account";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 
 const NAME_MAX = 80;
 

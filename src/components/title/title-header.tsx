@@ -22,7 +22,7 @@ export function TitleHeader({ page }: { page: TitlePage }) {
   return (
     <section aria-labelledby="titre-fiche" className="bg-inverse text-inverse-foreground">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:px-6 md:py-12">
-        <TitlePoster title={page.title} year={page.year} posterPath={page.posterPath} size="w342" width={176} className="self-start" />
+        <TitlePoster title={page.title} year={page.year} posterPath={page.posterPath} size="w342" width={176} className="self-start" eager />
         <div className="flex min-w-0 flex-col gap-3">
           <h1 id="titre-fiche" className="font-display text-display-lg font-extrabold md:text-display-xl">
             {page.title}

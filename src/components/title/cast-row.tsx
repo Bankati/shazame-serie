@@ -1,11 +1,13 @@
 import { TitlePoster } from "@/components/identify/title-poster";
+import { ScrollRegion } from "@/components/layout/scroll-region";
 import { TITLE_TEXT } from "@/content/fr/title";
 import type { CastMember } from "@/server/catalog/catalog-provider";
 
 // Distribution principale (CDC 12.2) : photos au format affiche, défilement horizontal sur mobile.
 export function CastRow({ cast }: { cast: readonly CastMember[] }) {
   return (
-    <ul className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+    <ScrollRegion label={TITLE_TEXT.sections.cast} className="-mx-4 sm:mx-0">
+      <ul className="flex w-max gap-4 px-4 pb-2 sm:px-0">
       {cast.map((person) => (
         <li key={person.id} className="flex w-24 shrink-0 flex-col gap-2">
           <TitlePoster
@@ -22,6 +24,7 @@ export function CastRow({ cast }: { cast: readonly CastMember[] }) {
           </div>
         </li>
       ))}
-    </ul>
+      </ul>
+    </ScrollRegion>
   );
 }

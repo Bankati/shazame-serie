@@ -17,12 +17,14 @@ export function FloatingIdentify() {
   }
 
   return (
-    <Link
-      href={IDENTIFY_PATH}
-      className="fixed right-6 bottom-6 z-30 hidden h-12 items-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:inline-flex"
-    >
-      <ScanSearch className="size-5" aria-hidden="true" />
-      {LAYOUT_TEXT.app.floating}
-    </Link>
+    <nav aria-label={LAYOUT_TEXT.app.shortcut}>
+      <Link
+        href={IDENTIFY_PATH}
+        className="fixed right-6 bottom-6 z-30 hidden h-12 items-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:inline-flex"
+      >
+        <ScanSearch className="size-5" aria-hidden="true" />
+        {LAYOUT_TEXT.app.floating}
+      </Link>
+    </nav>
   );
 }

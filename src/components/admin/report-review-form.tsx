@@ -8,7 +8,7 @@ import { CatalogTitlePicker } from "@/components/identify/catalog-title-picker";
 import { Button } from "@/components/ui/button";
 import { ADMIN_TEXT } from "@/content/fr/admin";
 import { REPORT_TEXT } from "@/content/fr/report";
-import { IDLE_FORM } from "@/schemas/auth";
+import { IDLE_FORM } from "@/shared/form-state";
 import type { CatalogSearchResult } from "@/schemas/report";
 
 type TitleChoice = { tmdbId: number; mediaType: "movie" | "tv"; label: string };
